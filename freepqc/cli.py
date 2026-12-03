@@ -42,10 +42,33 @@ def build_parser() -> argparse.ArgumentParser:
         help="Exclude a path or glob. Can be supplied more than once.",
     )
     scan.add_argument(
+        "--max-files",
+        type=int,
+        default=2_000,
+        help="Maximum candidate files to inspect (default: 2000).",
+    )
+    scan.add_argument(
         "--max-file-bytes",
         type=int,
         default=1_000_000,
         help="Skip files larger than this size (default: 1000000).",
+    )
+    scan.add_argument(
+        "--max-total-bytes",
+        type=int,
+        default=32_000_000,
+        help="Maximum total source bytes to read (default: 32000000).",
+    )
+    scan.add_argument(
+        "--max-findings",
+        type=int,
+        default=5_000,
+        help="Maximum findings to collect (default: 5000).",
+    )
+    scan.add_argument(
+        "--fail-on-truncated",
+        action="store_true",
+        help="Exit with code 3 if a configured scan limit is reached.",
     )
     scan.add_argument(
         "--fail-on",
@@ -67,7 +90,10 @@ def main(argv: list[str] | None = None) -> int:
         result = scan_path(
             args.path,
             excludes=args.exclude,
+            max_files=args.max_files,
             max_file_bytes=args.max_file_bytes,
+            max_total_bytes=args.max_total_bytes,
+            max_findings=args.max_findings,
         )
         report = to_json(result) if args.format == "json" else to_markdown(result)
         if args.output:
@@ -80,6 +106,9 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as exc:
         print(f"FreePQC error: {exc}", file=sys.stderr)
         return 1
+
+    if args.fail_on_truncated and result.truncated:
+        return 3
 
     if args.fail_on != "none":
         threshold = SEVERITY_ORDER[args.fail_on]
