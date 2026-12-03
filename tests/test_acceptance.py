@@ -1,8 +1,6 @@
 """Independent acceptance cases: reproduce failures before applying fixes."""
 
 import json
-import os
-from pathlib import Path
 import subprocess
 import sys
 

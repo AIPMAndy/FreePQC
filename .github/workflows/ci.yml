@@ -29,6 +29,10 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Run tests
         run: pytest -q
+      - name: Lint
+        run: ruff check .
+      - name: Build wheel
+        run: python -m pip wheel . --no-deps --wheel-dir /tmp/freepqc-dist
       - name: Smoke-test CLI
         run: python -m freepqc scan tests/fixtures/vulnerable.py --format json
       - name: Validate SARIF and migration worklist

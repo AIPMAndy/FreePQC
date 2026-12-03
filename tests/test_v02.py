@@ -1,6 +1,5 @@
 import json
 import os
-from pathlib import Path
 
 from freepqc import __version__
 from freepqc.cli import main
