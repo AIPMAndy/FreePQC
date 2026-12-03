@@ -205,7 +205,7 @@ RULES = (
             "check maintenance and security advisories, and confirm runtime use "
             "before planning a migration."
         ),
-    ),,
+    ),
     Rule(
         rule_id="CRYPTO-004",
         title="Symmetric cipher / modern hash inventory marker",
