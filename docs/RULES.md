@@ -59,3 +59,7 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md).
 ## v0.2 coverage additions
 
 Node.js RSA key-generation calls, common JWT RSA/PSS identifiers, Java signature names, Go standard crypto imports, SSH group markers and named hybrid key-establishment markers are recognized where the literal markers appear. A hybrid marker can appear beside classical markers; neither proves actual negotiation. Generic ECC key creation does not establish the key's purpose. Detection remains text-based and intentionally incomplete.
+
+## Optional Python AST mode
+
+See [Python syntax analysis](AST.md) for supported APIs, evidence methods, fallback behavior and limitations.

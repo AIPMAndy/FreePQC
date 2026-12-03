@@ -27,3 +27,7 @@ Do not attach real private keys or production secrets.
 ## Cryptographic guidance
 
 Do not implement custom cryptographic algorithms. Use maintained, standards-based libraries, verify protocol support, and obtain qualified security review before production migration.
+
+## Report and parser safety
+
+New report files are created exclusively with owner-only permissions on POSIX (subject to filesystem semantics). Existing files are not overwritten. AST parsing is bounded and does not execute scanned source. No secret detector is comprehensive; report metadata may remain sensitive.

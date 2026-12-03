@@ -67,6 +67,12 @@ The scanner never uploads source code. It skips common key and certificate conta
 
 SARIF is intended for code-scanning review, not CVSS vulnerability scoring. See [CI and migration workflow](docs/WORKFLOW.md) for optional GitHub integration, safe report handling, and migration acceptance criteria.
 
+### Optional Python syntax analysis (v0.3)
+
+    python -m freepqc scan . --python-mode ast --format json --output pqc-ast.json
+
+AST mode resolves selected known Python cryptographic calls and unambiguous module-level imports, including aliases. It ignores incidental comments and strings, but can miss dynamic calls, wrappers, nested imports, shadowed names and unsupported APIs. Non-Python files continue to use text rules. Text mode remains the default for broad inventory. If parsing fails or AST limits are reached, FreePQC falls back to text, reports the fallback count, and marks the scan incomplete.
+
 ### Example finding
 
     HIGH  PQC-001  Classical public-key cryptography: RSA
@@ -147,6 +153,12 @@ FreePQC 目前是早期的风险盘点和分诊工具，不是正式密码学审
     python -m freepqc scan . --format plan --output migration-worklist.md
 
 详见 [CI 与迁移工作流](docs/WORKFLOW.md)。
+
+### 可选 Python AST 分析
+
+    python -m freepqc scan . --python-mode ast --format json --output pqc-ast.json
+
+AST 模式分析受支持的密码学 API 调用和明确的模块导入别名，减少注释和普通字符串引起的误报。动态调用、封装及其他未支持的语法仍可能漏报，非 Python 文件继续使用文本扫描。解析失败或超限时降级为文本扫描并明确标记扫描不完整。
 
 ### 项目原则
 

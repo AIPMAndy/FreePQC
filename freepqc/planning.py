@@ -36,6 +36,8 @@ def to_plan(result: ScanResult) -> str:
         f"- Files skipped: {result.skipped_files}",
         f"- Scan incomplete: {'yes' if result.truncated else 'no'}",
         f"- Review groups (rule and file): {len(ordered)}",
+        f"- Python mode: {result.python_mode}; AST files: {result.python_ast_files}; "
+        f"AST fallbacks: {result.python_ast_fallbacks}",
         "",
         "## 1. Evidence-linked worklist",
         "",

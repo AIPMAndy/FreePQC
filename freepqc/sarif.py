@@ -48,7 +48,7 @@ def to_sarif(result: ScanResult) -> str:
                     }
                 }
             ],
-            "properties": {"reviewPriority": item.severity},
+            "properties": {"reviewPriority": item.severity, "analysisMethod": item.analysis_method},
         }
         for item in result.findings
     ]
@@ -71,6 +71,9 @@ def to_sarif(result: ScanResult) -> str:
                         "scanTruncated": result.truncated,
                         "scannedFiles": result.scanned_files,
                         "skippedFiles": result.skipped_files,
+                        "pythonMode": result.python_mode,
+                        "pythonAstFiles": result.python_ast_files,
+                        "pythonAstFallbacks": result.python_ast_fallbacks,
                     },
                 }
             ],

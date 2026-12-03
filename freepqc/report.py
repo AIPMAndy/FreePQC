@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import html
 import json
 import re
 
@@ -11,7 +12,7 @@ from freepqc.scanner import ScanResult
 
 def _escape_markdown(value: str) -> str:
     """Escape untrusted file paths and marker text before Markdown rendering."""
-    value = value.replace("\r", " ").replace("\n", " ")
+    value = html.escape(value.replace("\r", " ").replace("\n", " "), quote=False)
     return re.sub(r"([\\`*_{}\[\]<>()#+.!|])", r"\\\1", value)
 
 
@@ -27,13 +28,15 @@ def to_markdown(result: ScanResult) -> str:
         "> Automated pattern-based triage. This report is not a cryptographic audit, "
         "compliance certification, or proof of post-quantum readiness.",
         "",
-        f"- Scan target: {result.root}",
+        f"- Scan target: {_escape_markdown(result.root)}",
         f"- Files scanned: {result.scanned_files}",
         f"- Files skipped: {result.skipped_files}",
         f"- Bytes scanned: {result.bytes_scanned}",
         f"- Bytes read: {result.bytes_read}",
         f"- Scan truncated: {'yes' if result.truncated else 'no'}",
         f"- Findings: {len(result.findings)}",
+        f"- Python mode: {result.python_mode}; AST files: {result.python_ast_files}; "
+        f"AST fallbacks: {result.python_ast_fallbacks}",
         f"- High: {counts.get('high', 0)} · Medium: {counts.get('medium', 0)} · "
         f"Info: {counts.get('info', 0)}",
         "",
@@ -59,6 +62,7 @@ def to_markdown(result: ScanResult) -> str:
                 f"- **Algorithm / signal:** {finding.algorithm}",
                 f"- **Location:** {safe_file}:{finding.line}",
                 f"- **Confidence:** {finding.confidence}",
+                f"- **Analysis method:** {finding.analysis_method}",
                 f"- **Evidence:** {evidence}",
                 "",
                 finding.message,
@@ -81,7 +85,7 @@ def to_markdown(result: ScanResult) -> str:
     ])
     if result.truncated:
         lines.append(
-            "- A configured file, byte, or finding limit was reached; this report is incomplete."
+            "- A configured limit, read/traversal error, or Python AST fallback occurred; this report is incomplete."
         )
     lines.extend([
         "",

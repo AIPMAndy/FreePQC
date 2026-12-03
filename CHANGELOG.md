@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — Optional Python AST analysis
+
+- Add bounded static analysis for selected Python cryptographic APIs and aliases.
+- Distinguish syntax-aware findings from text markers and report parser fallbacks.
+- Keep text scanning as default and mark AST fallbacks incomplete.
+- Escape the Markdown scan root and create report files with owner-only permissions on POSIX.
+- Add positive, negative and failure-path regression tests.
+
 ## 0.2.1 — Independent acceptance fixes
 
 - Refuse to overwrite existing report files and symlinks.

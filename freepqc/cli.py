@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 import sys
 
@@ -42,6 +43,10 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         help="Exclude a path or glob. Can be supplied more than once.",
+    )
+    scan.add_argument(
+        "--python-mode", choices=("text", "ast"), default="text",
+        help="Optional Python syntax analysis; other languages retain text scanning.",
     )
     scan.add_argument(
         "--max-files",
@@ -96,13 +101,15 @@ def main(argv: list[str] | None = None) -> int:
             max_file_bytes=args.max_file_bytes,
             max_total_bytes=args.max_total_bytes,
             max_findings=args.max_findings,
+            python_mode=args.python_mode,
         )
         render = {"markdown": to_markdown, "json": to_json, "sarif": to_sarif, "plan": to_plan}
         report = render[args.format](result)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             # Exclusive creation refuses existing files, hard links, and symlinks.
-            with args.output.open("x", encoding="utf-8") as stream:
+            fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
                 stream.write(report)
             print(f"FreePQC report written to {args.output}")
         else:

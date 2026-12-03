@@ -19,7 +19,8 @@ This roadmap is a working plan, not a promise of delivery dates.
 
 ## v0.2 — Better coverage and explainability
 
-- Add structured rules for more languages and cryptographic APIs.
+- [x] Add opt-in Python AST analysis for selected cryptographic calls and imported aliases.
+- Add structured analyzers for more languages and cryptographic APIs.
 - Add configuration-aware detection for common TLS, SSH, certificate, and KMS settings.
 - Add rule documentation with positive and negative examples.
 - [x] Export SARIF 2.1.0 for optional GitHub Code Scanning review.

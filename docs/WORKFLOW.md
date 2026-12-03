@@ -47,3 +47,9 @@ https://csrc.nist.gov/pubs/ir/8547/final
 ## 5. 中文实施原则
 
 先做密码学资产盘点，再核实实际运行环境；先验证风险和系统负责人，再制定迁移顺序。对于需要长期保密的数据，应结合保密期限、迁移耗时和不同量子风险情景进行评估，而不是假设一个确定的量子计算机出现日期。扫描报告可接入工程审核，但不是安全认证。生产迁移必须由有资质的安全工程人员复核。
+
+## Optional syntax-aware Python review
+
+    python -m freepqc scan . --python-mode ast --format json --output ast-inventory.json --fail-on-truncated
+
+Use both text and AST reports for complementary inventory. See [AST mode](AST.md). Reports are not uploaded automatically.

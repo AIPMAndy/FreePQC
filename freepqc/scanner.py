@@ -9,7 +9,8 @@ import stat
 from pathlib import Path
 
 from freepqc import __version__
-from freepqc.rules import COMPILED_RULES
+from freepqc.rules import COMPILED_RULES, RULES
+from freepqc.python_ast import analyze_python
 
 
 DEFAULT_IGNORES = {
@@ -57,6 +58,7 @@ class Finding:
     evidence: str
     message: str
     recommendation: str
+    analysis_method: str = "text"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -71,6 +73,9 @@ class ScanResult:
     bytes_read: int
     truncated: bool
     findings: tuple[Finding, ...]
+    python_mode: str = "text"
+    python_ast_files: int = 0
+    python_ast_fallbacks: int = 0
 
     def to_dict(self) -> dict:
         return {
@@ -83,10 +88,14 @@ class ScanResult:
             "bytes_scanned": self.bytes_scanned,
             "bytes_read": self.bytes_read,
             "truncated": self.truncated,
+            "python_mode": self.python_mode,
+            "python_ast_files": self.python_ast_files,
+            "python_ast_fallbacks": self.python_ast_fallbacks,
             "findings_count": len(self.findings),
             "findings": [finding.to_dict() for finding in self.findings],
             "limitations": [
-                "Pattern-based triage only; not a cryptographic audit or certification.",
+                "Static source triage only; not a cryptographic audit or certification.",
+                "Optional Python AST mode resolves selected literal calls and unambiguous module-level imports only.",
                 "No finding does not prove post-quantum readiness.",
                 "Dynamic, generated, binary, vendored, runtime, and external-service "
                 "cryptography may not be detected.",
@@ -163,8 +172,11 @@ def scan_path(
     max_file_bytes: int = 1_000_000,
     max_total_bytes: int = 32_000_000,
     max_findings: int = 5_000,
+    python_mode: str = "text",
 ) -> ScanResult:
     """Scan a file or directory locally, with bounded resource use."""
+    if python_mode not in {"text", "ast"}:
+        raise ValueError("python_mode must be text or ast")
     root = Path(target).expanduser()
     if not root.exists():
         raise FileNotFoundError(f"Scan target does not exist: {root}")
@@ -190,7 +202,10 @@ def scan_path(
     bytes_read = 0
     truncated = False
     visited_files = 0
+    python_ast_files = 0
+    python_ast_fallbacks = 0
     findings: list[Finding] = []
+    rule_by_id = {rule.rule_id: rule for rule in RULES}
 
     def note_walk_error(_error: OSError) -> None:
         nonlocal truncated
@@ -258,6 +273,29 @@ def scan_path(
         bytes_scanned += len(raw)
         relative_path = path.relative_to(root if root.is_dir() else root.parent).as_posix()
 
+        if python_mode == "ast" and path.suffix.lower() == ".py":
+            signals = analyze_python(content)
+            if signals is not None:
+                python_ast_files += 1
+                for signal in signals:
+                    if len(findings) >= max_findings:
+                        truncated = True
+                        break
+                    rule = rule_by_id[signal.rule_id]
+                    findings.append(Finding(
+                        rule_id=rule.rule_id, title=rule.title, severity=rule.severity,
+                        category=rule.category, algorithm=rule.algorithm,
+                        confidence=rule.confidence, file=relative_path, line=signal.line,
+                        evidence=signal.evidence, message=rule.message,
+                        recommendation=rule.recommendation, analysis_method="python-ast",
+                    ))
+                if truncated and len(findings) >= max_findings:
+                    break
+                continue
+            # Syntax errors, unsupported syntax and parser limits must be visible.
+            python_ast_fallbacks += 1
+            truncated = True
+
         stop_scan = False
         for line_number, line in enumerate(content.splitlines(), start=1):
             if not line.strip():
@@ -308,4 +346,7 @@ def scan_path(
         bytes_read=bytes_read,
         truncated=truncated,
         findings=tuple(findings),
+        python_mode=python_mode,
+        python_ast_files=python_ast_files,
+        python_ast_fallbacks=python_ast_fallbacks,
     )

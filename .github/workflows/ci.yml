@@ -41,3 +41,5 @@ jobs:
           python -m json.tool /tmp/freepqc.sarif > /dev/null
           python -m freepqc scan tests/fixtures --format plan --output /tmp/freepqc-plan.md
           grep -q 'migration worklist' /tmp/freepqc-plan.md
+      - name: Smoke-test Python AST mode
+        run: python -m freepqc scan tests/fixtures/vulnerable.py --python-mode ast --format json --fail-on-truncated
