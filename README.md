@@ -1,0 +1,151 @@
+# FreePQC
+
+**Know where your code depends on today's cryptography. Prepare for tomorrow's.**
+
+FreePQC is an open-source, local-first scanner that inventories cryptographic signals in source code and configuration, highlights algorithms that need post-quantum migration planning, and produces evidence-backed Markdown or JSON reports.
+
+[English](#english) · [简体中文](#简体中文) · [Security](SECURITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Roadmap](docs/ROADMAP.md)
+
+## English
+
+### Why FreePQC?
+
+A quantum computer capable of running Shor's algorithm at cryptographically relevant scale does not exist today. That does not make migration a problem to postpone indefinitely. Sensitive data may need protection for years, and large organisations can take years to inventory dependencies, test replacements, and migrate production systems.
+
+FreePQC helps engineering teams answer a practical first question:
+
+> Where in this repository do we appear to use cryptography that should be reviewed as part of post-quantum readiness?
+
+### What it does
+
+- Scans source code, common configuration files, and dependency manifests locally.
+- Flags visible use of RSA, finite-field Diffie–Hellman, elliptic-curve key exchange, and classical public-key signatures for migration review.
+- Separately identifies legacy MD5/SHA-1 references, TLS configuration references, cryptographic libraries, and standardised PQC algorithm markers.
+- Reports file, line, matched evidence, confidence, risk context, and suggested next steps.
+- Exports Markdown or JSON.
+- Runs without an API key, AI model, network connection, or third-party runtime dependency.
+
+### What it does not do
+
+FreePQC is an early-stage triage and inventory tool, **not** a cryptographic audit, penetration test, compliance certification, or proof that a system is quantum-safe. Pattern matching can miss dynamically selected algorithms, wrappers, generated code, binaries, vendored dependencies, runtime configuration, and cryptography hidden behind services. Findings require human review.
+
+A mention of ML-KEM, ML-DSA, or SLH-DSA is not proof of a correct or secure implementation. Likewise, a scan with no findings is not proof of post-quantum readiness.
+
+### Quick start
+
+Requires Python 3.10 or newer. No third-party runtime packages are required.
+
+    git clone https://github.com/AIPMAndy/FreePQC.git
+    cd FreePQC
+    python -m freepqc scan . --format markdown --output freepqc-report.md
+
+Or install the command:
+
+    python -m pip install .
+    freepqc scan /path/to/repository --format markdown --output pqc-readiness.md
+
+JSON output:
+
+    freepqc scan . --format json --output pqc-readiness.json
+
+Use a CI-friendly exit code when high-severity findings are present:
+
+    freepqc scan . --fail-on high
+
+The scanner never uploads source code. Reports are written locally.
+
+### Example finding
+
+    HIGH  PQC-001  Classical public-key cryptography: RSA
+    src/auth/keys.py:18
+    Evidence: private_key = rsa.generate_private_key(...)
+    Why it matters: RSA relies on integer factorisation, which a sufficiently capable
+    fault-tolerant quantum computer running Shor's algorithm could break.
+    Next step: Inventory the affected protocol and data lifetime. Plan a standards-based
+    migration, test interoperability, and use an approved hybrid transition where appropriate.
+
+### Current detection coverage
+
+| Area | Initial detection | Interpretation |
+|---|---|---|
+| RSA | Code/API and configuration markers | High-priority migration review |
+| Finite-field DH | DH API and configuration markers | High-priority migration review |
+| ECC / ECDH | X25519, ECDH, common curves and APIs | High-priority migration review |
+| Classical signatures | ECDSA, EdDSA, Ed25519 and related markers | High-priority migration review |
+| MD5 / SHA-1 | Common API and algorithm markers | Separate legacy-cryptography review; not a PQC finding |
+| PQC markers | ML-KEM, ML-DSA, SLH-DSA and predecessor names | Inventory signal only; not implementation validation |
+| TLS | TLS/SSL version references | Manual protocol and hybrid-support review |
+| Crypto libraries | Common library references | Dependency inventory only |
+
+The initial rule set is intentionally conservative and will evolve with test fixtures and community feedback.
+
+### Post-quantum migration references
+
+Start with the standards, not a home-grown algorithm:
+
+- NIST FIPS 203 — Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM).
+- NIST FIPS 204 — Module-Lattice-Based Digital Signature Algorithm (ML-DSA).
+- NIST FIPS 205 — Stateless Hash-Based Digital Signature Algorithm (SLH-DSA).
+- NIST Post-Quantum Cryptography project and migration guidance.
+
+Do not replace cryptographic algorithms by search-and-replace. Select validated implementations, check protocol support, plan hybrid interoperability where appropriate, test performance and rollback, and get qualified security review.
+
+## 简体中文
+
+### FreePQC 是什么？
+
+FreePQC 是一个开源、本地运行的后量子密码学准备度扫描工具。它帮助开发者盘点代码和配置中出现的密码学算法、API 与依赖，识别需要纳入后量子迁移评估的部分，并生成带文件位置和代码证据的报告。
+
+**第一版先解决一个具体问题：我的项目里，哪些地方可能依赖未来需要迁移的传统公钥密码技术？**
+
+### 当前功能
+
+- 本地扫描源代码、常见配置文件和依赖清单。
+- 识别 RSA、有限域 Diffie–Hellman、椭圆曲线密钥交换和传统公钥签名相关线索。
+- 单独标记 MD5/SHA-1、TLS 配置、密码学库和 PQC 算法名称。
+- 输出文件路径、行号、匹配证据、风险背景和建议。
+- 支持 Markdown 与 JSON 报告。
+- 无需 API Key、无需调用大模型、无需联网，也没有第三方运行时依赖。
+
+### 重要边界
+
+FreePQC 目前是早期的风险盘点和分诊工具，不是正式密码学审计、渗透测试、合规认证，也不能证明系统已经具备后量子安全能力。它基于规则扫描，可能漏掉动态算法选择、封装调用、生成代码、二进制文件、运行时配置和外部服务中的密码学实现。扫描结果必须由工程师复核。
+
+发现 ML-KEM、ML-DSA 或 SLH-DSA 字样，不代表实现正确或安全；没有发现问题，也不代表系统已经完成后量子迁移。
+
+### 快速开始
+
+需要 Python 3.10 或更新版本。
+
+    git clone https://github.com/AIPMAndy/FreePQC.git
+    cd FreePQC
+    python -m freepqc scan . --format markdown --output freepqc-report.md
+
+输出 JSON：
+
+    python -m freepqc scan . --format json --output freepqc-report.json
+
+扫描过程不会上传源代码，报告保存在本地。
+
+### 项目原则
+
+1. 先提供可验证的代码证据，再使用 AI 解释。
+2. 本地优先，默认不上传客户代码。
+3. 不夸大风险，不把算法名称匹配包装成安全结论。
+4. 不自创密码学算法，只对接经过标准化和验证的实现。
+5. 先做好扫描、盘点和迁移辅助，再逐步扩展企业工作流。
+
+## Development
+
+    python -m pip install -e ".[dev]"
+    pytest -q
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [Threat model](docs/THREAT_MODEL.md), and [Roadmap](docs/ROADMAP.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+---
+
+Built by [AI 酋长 Andy](https://github.com/AIPMAndy). Contributions and security feedback are welcome.
