@@ -118,7 +118,12 @@ def _matches_exclude(relative_path: str, patterns: list[str]) -> bool:
 
 def _candidate_paths(root: Path, excludes: list[str], on_error=None):
     if root.is_file():
-        if not _matches_exclude(root.name, excludes) and not _matches_exclude(root.as_posix(), excludes):
+        candidates = {root.name, root.as_posix()}
+        try:
+            candidates.add(root.relative_to(Path.cwd()).as_posix())
+        except ValueError:
+            pass
+        if not any(_matches_exclude(candidate, excludes) for candidate in candidates):
             yield root
         return
 
@@ -295,7 +300,8 @@ def scan_path(
         )
     )
     return ScanResult(
-        root=str(root),
+        # Keep reports portable and avoid leaking a developer workstation path.
+        root=root.name,
         scanned_files=scanned_files,
         skipped_files=skipped_files,
         bytes_scanned=bytes_scanned,

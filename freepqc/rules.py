@@ -25,7 +25,7 @@ RULES = (
         rule_id="PQC-001",
         title="RSA usage",
         pattern=(
-            r"\brsaEncryption\b|\bssh-rsa\b|\bRSA_(?:PUBLIC|PRIVATE|PSS|OAEP)\b|"
+            r"\brsaEncryption\b|\bRSA_(?:PUBLIC|PRIVATE|PSS|OAEP)\b|"
             r"\bRSAKeyPair\b|\brsa\.(?:generate_private_key|new|GenerateKey|Sign|Verify)\b|"
             r"(?<=import )rsa\b|(?<=, )rsa\b|"
             r"\bcrypto/rsa\b|"
@@ -85,11 +85,11 @@ RULES = (
         ),
         severity="high",
         category="Classical elliptic-curve cryptography",
-        algorithm="ECC / ECDH (actual use requires review)",
+        algorithm="ECC / ECDH / ECDSA (actual use requires review)",
         confidence="high",
         message=(
-            "Common elliptic-curve key-establishment schemes rely on discrete "
-            "logarithms over elliptic curves and are in scope for Shor's algorithm."
+            "Elliptic-curve public-key schemes, including key establishment and signatures, "
+            "rely on discrete logarithms over elliptic curves and are in scope for Shor's algorithm."
         ),
         recommendation=(
             "Map the affected protocols and curve choices. Evaluate standardised "
@@ -127,7 +127,7 @@ RULES = (
         rule_id="PQC-006",
         title="RSA digital signature usage",
         pattern=(
-            r"\b(?:SHA(?:1|224|256|384|512)withRSA|RSASSA-PSS|RS(?:256|384|512)|PS(?:256|384|512))\b|"
+            r"\b(?:SHA(?:1|224|256|384|512)withRSA|RSASSA-PSS|RS(?:256|384|512)|PS(?:256|384|512)|ssh-rsa)\b|"
             r"\bcrypto/(?:rsa|rsa-pss)\b"
         ),
         severity="high",

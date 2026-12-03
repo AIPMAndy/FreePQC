@@ -8,7 +8,8 @@
 - Separate RSA digital-signature findings from ECDSA/EdDSA findings.
 - Escape untrusted file paths in Markdown reports and migration worklists.
 - Mark directory traversal errors as incomplete scans.
-- Remove absolute local checkout paths from SARIF output.
+- Remove absolute local checkout paths from SARIF, JSON, and Markdown reports.
+- Classify `ssh-rsa` as an RSA signature marker and improve explicit-file exclude glob matching.
 
 ## 0.2.0 — Engineering workflow and migration triage
 

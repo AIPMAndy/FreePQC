@@ -58,7 +58,7 @@ Fail the CI job if configured safety limits truncate the scan:
 
 Default safety limits are 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. Override them with `--max-files`, `--max-file-bytes`, `--max-total-bytes`, and `--max-findings` when needed. Exit code 3 indicates an incomplete scan when `--fail-on-truncated` is enabled.
 
-The scanner never uploads source code. It skips common key and certificate containers and sensitive directories by default. Reports contain matched algorithm markers rather than entire source lines and are written locally. Existing output files are never overwritten; choose a new report path for each run.
+The scanner never uploads source code. It skips common key and certificate containers and sensitive directories by default. Reports contain matched algorithm markers rather than entire source lines and are written locally. Reports avoid including the absolute local checkout path. Existing output files are never overwritten; choose a new report path for each run. Existing output files are never overwritten; choose a new report path for each run.
 
 ### Engineering workflow (v0.2)
 

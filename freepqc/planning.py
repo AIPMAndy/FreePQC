@@ -10,7 +10,7 @@ from freepqc.scanner import Finding, ScanResult
 def _text(value: str) -> str:
     # File paths are untrusted text. Avoid introducing HTML or Markdown links.
     return (
-        value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        value.replace("\\", "\\\\").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         .replace("|", "\\|").replace("[", "\\[").replace("]", "\\]")
         .replace("(", "\\(").replace(")", "\\)")
         .replace("`", "\\`").replace("\r", " ").replace("\n", " ")

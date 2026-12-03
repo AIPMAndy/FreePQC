@@ -31,7 +31,7 @@ def to_markdown(result: ScanResult) -> str:
         f"- Files scanned: {result.scanned_files}",
         f"- Files skipped: {result.skipped_files}",
         f"- Bytes scanned: {result.bytes_scanned}",
-        f"- Bytes read (including skipped content): {result.bytes_read}",
+        f"- Bytes read: {result.bytes_read}",
         f"- Scan truncated: {'yes' if result.truncated else 'no'}",
         f"- Findings: {len(result.findings)}",
         f"- High: {counts.get('high', 0)} · Medium: {counts.get('medium', 0)} · "

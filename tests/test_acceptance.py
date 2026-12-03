@@ -145,3 +145,11 @@ def test_acceptance_ecdsa_signature_stays_in_ecdsa_rule(tmp_path):
     findings = scan_path(source).findings
     assert any(f.rule_id == "PQC-004" for f in findings)
     assert not any(f.rule_id == "PQC-006" for f in findings)
+
+
+def test_acceptance_ssh_rsa_is_classified_as_signature(tmp_path):
+    source = tmp_path / "sshd.conf"
+    source.write_text("HostKeyAlgorithms ssh-rsa", encoding="utf-8")
+    findings = scan_path(source).findings
+    assert any(item.rule_id == "PQC-006" for item in findings)
+    assert not any(item.rule_id == "PQC-001" for item in findings)
