@@ -68,12 +68,12 @@ def test_rejects_invalid_max_file_size(tmp_path):
 
 def test_evidence_does_not_leak_adjacent_secrets(tmp_path):
     source = tmp_path / "auth.py"
-    source.write_text('api_token = "do-not-print-this"; private_key = rsa.generate_private_key()', encoding="utf-8")
+    source.write_text('from cryptography.hazmat.primitives.asymmetric import rsa, ec  # token="do-not-print-this"', encoding="utf-8")
 
     result = scan_path(source)
     payload = result.to_dict()
 
-    assert any(item.evidence == "rsa.generate_private_key" for item in result.findings)
+    assert any(item.evidence == "rsa" for item in result.findings)
     assert "do-not-print-this" not in str(payload)
 
 
