@@ -52,13 +52,13 @@ Use a CI-friendly exit code when high-severity findings are present:
 
     freepqc scan . --fail-on high
 
-The scanner never uploads source code. Reports are written locally.
+The scanner never uploads source code. It skips common key and certificate containers and sensitive directories by default. Reports contain matched algorithm markers rather than entire source lines and are written locally.
 
 ### Example finding
 
     HIGH  PQC-001  Classical public-key cryptography: RSA
     src/auth/keys.py:18
-    Evidence: private_key = rsa.generate_private_key(...)
+    Evidence: rsa.generate_private_key
     Why it matters: RSA relies on integer factorisation, which a sufficiently capable
     fault-tolerant quantum computer running Shor's algorithm could break.
     Next step: Inventory the affected protocol and data lifetime. Plan a standards-based
@@ -73,6 +73,7 @@ The scanner never uploads source code. Reports are written locally.
 | ECC / ECDH | X25519, ECDH, common curves and APIs | High-priority migration review |
 | Classical signatures | ECDSA, EdDSA, Ed25519 and related markers | High-priority migration review |
 | MD5 / SHA-1 | Common API and algorithm markers | Separate legacy-cryptography review; not a PQC finding |
+| AES / ChaCha20 / SHA-2 / SHA-3 | Common cipher and hash markers | Inventory only; review key sizes and context separately |
 | PQC markers | ML-KEM, ML-DSA, SLH-DSA and predecessor names | Inventory signal only; not implementation validation |
 | TLS | TLS/SSL version references | Manual protocol and hybrid-support review |
 | Crypto libraries | Common library references | Dependency inventory only |
@@ -102,8 +103,8 @@ FreePQC 是一个开源、本地运行的后量子密码学准备度扫描工具
 
 - 本地扫描源代码、常见配置文件和依赖清单。
 - 识别 RSA、有限域 Diffie–Hellman、椭圆曲线密钥交换和传统公钥签名相关线索。
-- 单独标记 MD5/SHA-1、TLS 配置、密码学库和 PQC 算法名称。
-- 输出文件路径、行号、匹配证据、风险背景和建议。
+- 单独标记 MD5/SHA-1、TLS 配置、密码学库、对称密码 / 哈希和 PQC 算法名称。
+- 输出文件路径、行号、匹配到的算法标记、风险背景和建议，不复制整行源代码。
 - 支持 Markdown 与 JSON 报告。
 - 无需 API Key、无需调用大模型、无需联网，也没有第三方运行时依赖。
 
