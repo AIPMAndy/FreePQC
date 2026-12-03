@@ -23,6 +23,8 @@ def to_markdown(result: ScanResult) -> str:
         f"- Scan target: {result.root}",
         f"- Files scanned: {result.scanned_files}",
         f"- Files skipped: {result.skipped_files}",
+        f"- Bytes scanned: {result.bytes_scanned}",
+        f"- Scan truncated: {'yes' if result.truncated else 'no'}",
         f"- Findings: {len(result.findings)}",
         f"- High: {counts.get('high', 0)} · Medium: {counts.get('medium', 0)} · "
         f"Info: {counts.get('info', 0)}",
@@ -59,6 +61,7 @@ def to_markdown(result: ScanResult) -> str:
     lines.extend([
         "## Important limitations",
         "",
+        "- High means migration-review priority, not proof of an exploitable vulnerability.",
         "- Pattern matching can produce false positives and false negatives.",
         "- Dynamic algorithm selection, generated code, binaries, vendored code, "
         "runtime configuration, and external services may not be covered.",
@@ -66,8 +69,15 @@ def to_markdown(result: ScanResult) -> str:
         "- Do not change cryptographic algorithms by search-and-replace. Validate "
         "protocol compatibility, implementation quality, key lifecycle, and rollback.",
         "- Have qualified security engineers review important findings.",
+    ])
+    if result.truncated:
+        lines.append(
+            "- A configured file, byte, or finding limit was reached; this report is incomplete."
+        )
+    lines.extend([
         "",
-        "Generated locally by FreePQC. Source code is not uploaded.",
+        "Generated locally by FreePQC. Source code is not uploaded; only matched markers "
+        "are included as evidence.",
         "",
     ])
     return "\n".join(lines)
