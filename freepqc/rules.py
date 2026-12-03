@@ -29,7 +29,7 @@ RULES = (
             r"\bRSAKeyPair\b|\brsa\.(?:generate_private_key|new|GenerateKey|Sign|Verify)\b|"
             r"\bfrom\s+cryptography\.[\w.]*asymmetric\s+import\s+[^\n]*\brsa\b|"
             r"\bfrom\s+Crypto\.PublicKey\s+import\s+RSA\b|"
-            r"\bKeyPairGenerator\.getInstance\(\s*['""]RSA['""]\s*\)|\bcrypto/rsa\b"
+            r"\bKeyPairGenerator\.getInstance\([^)]*RSA[^)]*\)|\bcrypto/rsa\b"
         ),
         severity="high",
         category="Classical public-key cryptography",
@@ -52,7 +52,7 @@ RULES = (
         title="Finite-field Diffie-Hellman usage",
         pattern=(
             r"\bDiffie[- ]Hellman\b|\bDHParameterSpec\b|\bDH_(?:PUBLIC|PRIVATE)_KEY\b|"
-            r"\bKeyAgreement\.getInstance\(\s*['""]DH['""]\s*\)|\bcrypto/dh\b|"
+            r"\bKeyAgreement\.getInstance\([^)]*DH[^)]*\)|\bcrypto/dh\b|"
             r"\bdh\.generate_parameters\b"
         ),
         severity="high",
@@ -77,7 +77,7 @@ RULES = (
             r"\b(?:ECDH|X25519|X448|Curve25519|secp(?:256k1|256r1|384r1|521r1)|"
             r"prime256v1|P-256|P-384|P-521)\b|"
             r"\belliptic\.P(?:256|384|521)\b|"
-            r"\bKeyAgreement\.getInstance\(\s*['""]ECDH['""]\s*\)|"
+            r"\bKeyAgreement\.getInstance\([^)]*ECDH[^)]*\)|"
             r"\bec\.generate_private_key\b"
         ),
         severity="high",
@@ -100,7 +100,7 @@ RULES = (
         pattern=(
             r"\b(?:ECDSA|Ed25519|Ed448|EdDSA|ssh-ed25519|ES256|ES384|ES512)\b|"
             r"\bDSA_(?:PUBLIC|PRIVATE)_KEY\b|"
-            r"\bSignature\.getInstance\(\s*['""][^'""]*(?:RSA|ECDSA|DSA)['""]\s*\)|"
+            r"\bSignature\.getInstance\([^)]*(?:RSA|ECDSA|DSA)[^)]*\)|"
             r"\b(?:ecdsa|ed25519)\.(?:SigningKey|VerifyingKey|PrivateKey|PublicKey)\b"
         ),
         severity="high",
@@ -146,7 +146,7 @@ RULES = (
         title="Legacy MD5 / SHA-1 hash marker",
         pattern=(
             r"\bMD5\b|\bSHA-?1\b|\bhashlib\.(?:md5|sha1)\b|"
-            r"\bMessageDigest\.getInstance\(\s*['""](?:MD5|SHA-?1)['""]\s*\)"
+            r"\bMessageDigest\.getInstance\([^)]*(?:MD5|SHA-?1)[^)]*\)"
         ),
         severity="medium",
         category="Legacy cryptography (not a PQC finding)",
