@@ -1,0 +1,46 @@
+# Roadmap
+
+This roadmap is a working plan, not a promise of delivery dates.
+
+## v0.1 — Local inventory MVP
+
+- [x] Local source and configuration scanning.
+- [x] High-priority markers for RSA, finite-field DH, ECC/ECDH, and classical signatures.
+- [x] Separate legacy MD5/SHA-1 signals.
+- [x] PQC marker and cryptographic dependency inventory.
+- [x] Markdown and JSON reports.
+- [x] CLI exit code for CI thresholds.
+- [x] Tests and GitHub Actions CI.
+- [x] Skip common private-key containers by default.
+
+## v0.2 — Better coverage and explainability
+
+- Add structured rules for more languages and cryptographic APIs.
+- Add configuration-aware detection for common TLS, SSH, certificate, and KMS settings.
+- Add rule documentation with positive and negative examples.
+- Add SARIF output for GitHub Code Scanning workflows.
+- Add baseline and ignore-file support.
+- Add machine-readable dependency inventory.
+
+## v0.3 — Migration planning
+
+- Generate a protocol and dependency migration checklist.
+- Track data confidentiality lifetime and migration priority.
+- Add inventory export for engineering and security teams.
+- Add validated-library and vendor-support reference catalogue.
+- Add hybrid migration readiness questions without claiming automatic compliance.
+
+## Later — Enterprise workflows
+
+- Repository and organisation inventory.
+- Continuous monitoring and change detection.
+- Review workflows, ownership, and remediation tracking.
+- Optional AI explanations with local redaction and explicit user control.
+- Integrations with ticketing and security management systems.
+
+## Non-goals
+
+- Inventing cryptographic algorithms.
+- Replacing expert cryptographic review.
+- Claiming that a clean scan means quantum-safe.
+- Uploading customer source code by default.
