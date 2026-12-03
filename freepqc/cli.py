@@ -1,0 +1,88 @@
+"""Command-line interface for FreePQC."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import sys
+
+from freepqc import __version__
+from freepqc.report import to_json, to_markdown
+from freepqc.scanner import scan_path
+
+
+SEVERITY_ORDER = {"info": 1, "medium": 2, "high": 3}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="freepqc",
+        description="Inventory cryptographic signals and prepare for post-quantum migration.",
+    )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    scan = subparsers.add_parser("scan", help="Scan a source tree or a single file.")
+    scan.add_argument("path", nargs="?", default=".", help="File or directory to scan.")
+    scan.add_argument(
+        "--format",
+        choices=("markdown", "json"),
+        default="markdown",
+        help="Report format (default: markdown).",
+    )
+    scan.add_argument(
+        "--output",
+        type=Path,
+        help="Write the report to this file. If omitted, print to stdout.",
+    )
+    scan.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        help="Exclude a path or glob. Can be supplied more than once.",
+    )
+    scan.add_argument(
+        "--max-file-bytes",
+        type=int,
+        default=1_000_000,
+        help="Skip files larger than this size (default: 1000000).",
+    )
+    scan.add_argument(
+        "--fail-on",
+        choices=("none", "info", "medium", "high"),
+        default="none",
+        help="Exit with code 2 if a finding at this severity or higher is present.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.command != "scan":
+        parser.error("Unknown command.")
+
+    try:
+        result = scan_path(
+            args.path,
+            excludes=args.exclude,
+            max_file_bytes=args.max_file_bytes,
+        )
+        report = to_json(result) if args.format == "json" else to_markdown(result)
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(report, encoding="utf-8")
+            print(f"FreePQC report written to {args.output}")
+        else:
+            sys.stdout.write(report)
+
+    except (OSError, ValueError) as exc:
+        print(f"FreePQC error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.fail_on != "none":
+        threshold = SEVERITY_ORDER[args.fail_on]
+        if any(SEVERITY_ORDER.get(item.severity, 0) >= threshold for item in result.findings):
+            return 2
+    return 0
