@@ -47,13 +47,13 @@ python -m freepqc scan . --format markdown --output pqc-readiness.md</pre>
       </section>
       <section id="scope">
         <h2>What it looks for</h2>
-        <p><span class="pill">RSA</span><span class="pill">Finite-field DH</span><span class="pill">ECDH / ECC</span><span class="pill">Classical signatures</span><span class="pill">MD5 / SHA-1</span><span class="pill">PQC markers</span><span class="pill">TLS references</span><span class="pill">Crypto libraries</span></p>
+        <p><span class="pill">RSA</span><span class="pill">Finite-field DH</span><span class="pill">ECDH / ECC</span><span class="pill">Classical signatures</span><span class="pill">MD5 / SHA-1</span><span class="pill">PQC markers</span><span class="pill">Symmetric / hash</span><span class="pill">TLS references</span><span class="pill">Crypto libraries</span></p>
         <div class="two"><div><h3>What a finding means</h3><p class="muted">A pattern matched in source or configuration and deserves human review. High-priority public-key signals are prompts to inventory protocols, dependencies, data lifetime, and migration options.</p></div><div><h3>What a finding does not mean</h3><p class="muted">It does not prove a vulnerability is exploitable, validate an implementation, or certify a system. Dynamic, binary, runtime, and external-service cryptography may be missed.</p></div></div>
       </section>
       <section>
         <h2>面向开发者的后量子密码学准备工具</h2>
         <p class="muted">FreePQC 帮助你在本地盘点代码中的传统密码学依赖，识别需要纳入后量子迁移评估的部分，并生成带文件位置和证据的报告。扫描不会上传源代码。</p>
-        <p><a href="https://github.com/AIPMAndy/FreePQC">查看源码、提交反馈或参与贡献 →</a></p>
+        <p><a href="https://github.com/AIPMAndy/FreePQC">查看源码、提交反馈或参与贡献 →</a> · <a href="RULES.md">查看检测规则</a></p>
       </section>
     </main>
     <footer>FreePQC · MIT License · Built by <a href="https://github.com/AIPMAndy">AIPMAndy</a> · <a href="https://github.com/AIPMAndy/FreePQC/blob/main/SECURITY.md">Security policy</a></footer>
