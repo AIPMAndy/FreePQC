@@ -1,0 +1,213 @@
+"""Conservative, evidence-oriented detection rules.
+
+These rules identify code signals for human review. They do not prove exploitability.
+"""
+
+from dataclasses import dataclass
+import re
+
+
+@dataclass(frozen=True)
+class Rule:
+    rule_id: str
+    title: str
+    pattern: str
+    severity: str
+    category: str
+    algorithm: str
+    confidence: str
+    message: str
+    recommendation: str
+
+
+RULES = (
+    Rule(
+        rule_id="PQC-001",
+        title="RSA usage",
+        pattern=(
+            r"\brsaEncryption\b|\bssh-rsa\b|\bRSA_(?:PUBLIC|PRIVATE|PSS|OAEP)\b|"
+            r"\bRSAKeyPair\b|\brsa\.(?:generate_private_key|new|GenerateKey|Sign|Verify)\b|"
+            r"\bfrom\s+cryptography\.[\w.]*asymmetric\s+import\s+[^\n]*\brsa\b|"
+            r"\bfrom\s+Crypto\.PublicKey\s+import\s+RSA\b|"
+            r"\bKeyPairGenerator\.getInstance\(\s*['""]RSA['""]\s*\)|\bcrypto/rsa\b"
+        ),
+        severity="high",
+        category="Classical public-key cryptography",
+        algorithm="RSA",
+        confidence="high",
+        message=(
+            "RSA is based on integer factorisation. A sufficiently capable, "
+            "fault-tolerant quantum computer running Shor's algorithm could "
+            "undermine RSA-based key establishment and signatures."
+        ),
+        recommendation=(
+            "Inventory the protocol, key purpose, data lifetime, and all dependent "
+            "systems. Plan migration to standards-based post-quantum mechanisms; "
+            "test supported hybrid transitions and interoperability. Do not "
+            "replace algorithms by search-and-replace."
+        ),
+    ),
+    Rule(
+        rule_id="PQC-002",
+        title="Finite-field Diffie-Hellman usage",
+        pattern=(
+            r"\bDiffie[- ]Hellman\b|\bDHParameterSpec\b|\bDH_(?:PUBLIC|PRIVATE)_KEY\b|"
+            r"\bKeyAgreement\.getInstance\(\s*['""]DH['""]\s*\)|\bcrypto/dh\b|"
+            r"\bdh\.generate_parameters\b"
+        ),
+        severity="high",
+        category="Classical key establishment",
+        algorithm="Finite-field DH",
+        confidence="high",
+        message=(
+            "Finite-field Diffie-Hellman relies on the discrete logarithm problem, "
+            "which a sufficiently capable quantum computer running Shor's algorithm "
+            "could solve."
+        ),
+        recommendation=(
+            "Identify the protocol and negotiated groups, then plan a standards-based "
+            "post-quantum key-establishment migration with compatibility and "
+            "performance testing."
+        ),
+    ),
+    Rule(
+        rule_id="PQC-003",
+        title="Elliptic-curve key exchange usage",
+        pattern=(
+            r"\b(?:ECDH|X25519|X448|Curve25519|secp(?:256k1|256r1|384r1|521r1)|"
+            r"prime256v1|P-256|P-384|P-521)\b|"
+            r"\belliptic\.P(?:256|384|521)\b|"
+            r"\bKeyAgreement\.getInstance\(\s*['""]ECDH['""]\s*\)|"
+            r"\bec\.generate_private_key\b"
+        ),
+        severity="high",
+        category="Classical key establishment",
+        algorithm="Elliptic-curve DH / ECDH",
+        confidence="high",
+        message=(
+            "Common elliptic-curve key-establishment schemes rely on discrete "
+            "logarithms over elliptic curves and are in scope for Shor's algorithm."
+        ),
+        recommendation=(
+            "Map the affected protocols and curve choices. Evaluate standardised "
+            "post-quantum key establishment such as ML-KEM through maintained, "
+            "validated cryptographic libraries and supported protocol profiles."
+        ),
+    ),
+    Rule(
+        rule_id="PQC-004",
+        title="Classical public-key signature usage",
+        pattern=(
+            r"\b(?:ECDSA|Ed25519|Ed448|EdDSA|ssh-ed25519|ES256|ES384|ES512)\b|"
+            r"\bDSA_(?:PUBLIC|PRIVATE)_KEY\b|"
+            r"\bSignature\.getInstance\(\s*['""][^'""]*(?:RSA|ECDSA|DSA)['""]\s*\)|"
+            r"\b(?:ecdsa|ed25519)\.(?:SigningKey|VerifyingKey|PrivateKey|PublicKey)\b"
+        ),
+        severity="high",
+        category="Classical digital signatures",
+        algorithm="ECDSA / EdDSA / DSA",
+        confidence="high",
+        message=(
+            "The detected classical public-key signature family relies on "
+            "mathematical problems that a sufficiently capable quantum computer "
+            "running Shor's algorithm could undermine."
+        ),
+        recommendation=(
+            "Identify where signatures are created and verified, including software "
+            "updates, identity, certificates, and signed data. Evaluate standardised "
+            "post-quantum signatures such as ML-DSA or SLH-DSA with protocol-level "
+            "interoperability and lifecycle testing."
+        ),
+    ),
+    Rule(
+        rule_id="PQC-005",
+        title="Post-quantum algorithm marker",
+        pattern=(
+            r"\bML[-_]?KEM\b|\bKyber(?:-?\d+)?\b|\bML[-_]?DSA\b|"
+            r"\bDilithium(?:-?\d+)?\b|\bSLH[-_]?DSA\b|SPHINCS\+"
+        ),
+        severity="info",
+        category="Post-quantum cryptography marker",
+        algorithm="ML-KEM / ML-DSA / SLH-DSA or predecessor name",
+        confidence="medium",
+        message=(
+            "A post-quantum algorithm name or predecessor name appears in this file. "
+            "This is an inventory signal only; it does not validate the implementation, "
+            "parameter set, protocol integration, or security."
+        ),
+        recommendation=(
+            "Verify the exact standard, parameter set, library version, implementation "
+            "validation, protocol support, and key lifecycle. Prefer NIST-standardised "
+            "FIPS 203, FIPS 204, and FIPS 205 mechanisms where applicable."
+        ),
+    ),
+    Rule(
+        rule_id="CRYPTO-001",
+        title="Legacy MD5 / SHA-1 hash marker",
+        pattern=(
+            r"\bMD5\b|\bSHA-?1\b|\bhashlib\.(?:md5|sha1)\b|"
+            r"\bMessageDigest\.getInstance\(\s*['""](?:MD5|SHA-?1)['""]\s*\)"
+        ),
+        severity="medium",
+        category="Legacy cryptography (not a PQC finding)",
+        algorithm="MD5 / SHA-1",
+        confidence="medium",
+        message=(
+            "MD5 and SHA-1 have well-known classical collision weaknesses. "
+            "This is a separate legacy-cryptography concern, not evidence that "
+            "quantum computing has broken this repository."
+        ),
+        recommendation=(
+            "Determine whether the hash is used for security-sensitive integrity, "
+            "signatures, certificates, or password storage. Select a modern "
+            "construction appropriate to the use case; do not treat a plain fast "
+            "hash as a password-hashing function."
+        ),
+    ),
+    Rule(
+        rule_id="CRYPTO-002",
+        title="TLS / SSL protocol configuration marker",
+        pattern=r"\bTLSv?1\.[23]\b|\bTLS\s+1\.[23]\b|\bSSLv?3\b",
+        severity="info",
+        category="Protocol inventory",
+        algorithm="TLS / SSL",
+        confidence="low",
+        message=(
+            "A TLS or SSL protocol version reference appears here. The version "
+            "string alone does not show whether post-quantum or hybrid key "
+            "establishment is supported."
+        ),
+        recommendation=(
+            "Identify the TLS implementation, negotiated groups, certificate and "
+            "signature chain, client compatibility, and vendor PQC roadmap. Verify "
+            "hybrid support in the actual deployed stack."
+        ),
+    ),
+    Rule(
+        rule_id="CRYPTO-003",
+        title="Cryptographic library dependency marker",
+        pattern=(
+            r"\b(?:cryptography|pycryptodome|pyca/cryptography|openssl|node-forge|"
+            r"libsodium|bouncycastle|liboqs|oqs-provider|@noble/curves|"
+            r"jsonwebtoken|jose|rustls)\b"
+        ),
+        severity="info",
+        category="Cryptographic dependency inventory",
+        algorithm="Cryptographic library",
+        confidence="low",
+        message=(
+            "A known cryptographic library or provider name appears in this file. "
+            "The scanner cannot determine which algorithms are actually enabled "
+            "or used at runtime."
+        ),
+        recommendation=(
+            "Record the exact dependency and version, inspect vendor PQC support, "
+            "check maintenance and security advisories, and confirm runtime use "
+            "before planning a migration."
+        ),
+    ),
+)
+
+COMPILED_RULES = tuple(
+    (rule, re.compile(rule.pattern, re.IGNORECASE)) for rule in RULES
+)
