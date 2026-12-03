@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 
 from freepqc.scanner import Finding, ScanResult
+from freepqc.report import coverage_lines
 
 
 def _text(value: str) -> str:
@@ -39,6 +40,7 @@ def to_plan(result: ScanResult) -> str:
         f"- Python mode: {result.python_mode}; AST files: {result.python_ast_files}; "
         f"AST fallbacks: {result.python_ast_fallbacks}",
         "",
+        *coverage_lines(result),
         "## 1. Evidence-linked worklist",
         "",
         "| Review priority | Rule | File | Lines | Owner / status |",

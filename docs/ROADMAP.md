@@ -14,6 +14,7 @@ This roadmap is a working plan, not a promise of delivery dates.
 - [x] Skip common private-key containers and sensitive directories by default.
 - [x] Bound file count, per-file bytes, total bytes, and finding count.
 - [x] Report incomplete scans and support a CI exit gate.
+- [x] Account for observed exclusions, skip reasons and incomplete causes across reports; bound directory enumeration.
 - [x] Store matched markers rather than full source lines as evidence.
 - [x] Inventory symmetric ciphers and modern hashes separately from PQC findings.
 

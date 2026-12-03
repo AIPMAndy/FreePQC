@@ -31,3 +31,5 @@ Do not implement custom cryptographic algorithms. Use maintained, standards-base
 ## Report and parser safety
 
 New report files are created exclusively with owner-only permissions on POSIX (subject to filesystem semantics). Existing files are not overwritten. AST analysis has input-size and node-count limits and does not execute scanned source. No secret detector is comprehensive; report metadata may remain sensitive.
+
+Explicit targets inside known sensitive directories are refused. Coverage summaries omit excluded paths and raw exception messages. See [coverage and limits](docs/COVERAGE.md); scan only an isolated, stable checkout with least privilege. Metadata checks are not a sandbox against concurrently malicious filesystem mutation.

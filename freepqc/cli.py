@@ -11,7 +11,7 @@ from freepqc import __version__
 from freepqc.report import to_json, to_markdown
 from freepqc.sarif import to_sarif
 from freepqc.planning import to_plan
-from freepqc.scanner import scan_path
+from freepqc.scanner import DEFAULT_MAX_ENTRIES, scan_path
 
 
 SEVERITY_ORDER = {"info": 1, "medium": 2, "high": 3}
@@ -55,6 +55,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Maximum candidate files to inspect (default: 2000).",
     )
     scan.add_argument(
+        "--max-entries",
+        type=int,
+        default=DEFAULT_MAX_ENTRIES,
+        help="Maximum filesystem entries to enumerate (default: 100000).",
+    )
+    scan.add_argument(
         "--max-file-bytes",
         type=int,
         default=1_000_000,
@@ -75,7 +81,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument(
         "--fail-on-truncated",
         action="store_true",
-        help="Exit with code 3 if the scan is incomplete due to limits or read/traversal errors.",
+        help="Exit with code 3 if the scan is incomplete due to limits, errors, changes or AST fallback.",
     )
     scan.add_argument(
         "--fail-on",
@@ -98,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
             args.path,
             excludes=args.exclude,
             max_files=args.max_files,
+            max_entries=args.max_entries,
             max_file_bytes=args.max_file_bytes,
             max_total_bytes=args.max_total_bytes,
             max_findings=args.max_findings,

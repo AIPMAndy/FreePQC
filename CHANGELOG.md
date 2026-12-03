@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 — Auditable scan scope and bounded traversal
+
+- Bound directory enumeration independently of candidate files; report configured limits and observed scope counts in every format.
+- Distinguish intentional exclusions, unsupported input, processing errors, detected file changes and incomplete reasons.
+- Refuse explicit targets inside known sensitive directories; extend common credential/key-file exclusions and skip stable Windows reparse points.
+- Add file identity and metadata checks around reads; do not analyze a detected changing file.
+- Preserve candidate accounting and CI incomplete-scan behavior; document isolation requirements.
+
 ## 0.3.0 — Optional Python AST analysis
 
 - Add bounded static analysis for selected Python cryptographic APIs and aliases.

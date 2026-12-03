@@ -96,12 +96,10 @@ def test_acceptance_markdown_escapes_untrusted_file_path(tmp_path):
 def test_acceptance_directory_walk_error_cannot_look_complete(tmp_path, monkeypatch):
     from freepqc import scanner
 
-    def failed_walk(*args, **kwargs):
-        if kwargs.get("onerror"):
-            kwargs["onerror"](PermissionError("test traversal error"))
-        return iter(())
+    def failed_scandir(*args, **kwargs):
+        raise PermissionError("test traversal error")
 
-    monkeypatch.setattr(scanner.os, "walk", failed_walk)
+    monkeypatch.setattr(scanner.os, "scandir", failed_scandir)
     result = scan_path(tmp_path)
     assert result.truncated
     assert result.scanned_files == 0

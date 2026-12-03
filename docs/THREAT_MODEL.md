@@ -41,7 +41,7 @@ PQC algorithm names are inventory markers only. A match does not establish that 
 - Source contents are not uploaded.
 - Common private-key and certificate-container file types, plus common secrets directories, are skipped by default.
 - Evidence stores matched algorithm markers rather than entire source lines.
-- Default resource bounds are 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. A reached limit marks the scan incomplete.
+- Default resource bounds are 100,000 observed directory entries, 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. A reached limit marks the scan incomplete.
 - Reports include algorithm/API markers, line numbers and relative paths. This metadata may be sensitive and should be handled according to the repository's data classification. They do not include an absolute checkout path.
 
 ## Recommended human review
@@ -55,3 +55,5 @@ For each high-priority signal, determine:
 6. What are the interoperability, performance, operational, and rollback requirements?
 
 Never replace cryptographic algorithms by search-and-replace. Use standards-based, maintained implementations and qualified security review.
+
+See [coverage and limits](COVERAGE.md). Use a stable, isolated checkout. Filesystem metadata checks and link avoidance are not a security sandbox against concurrent adversarial changes.

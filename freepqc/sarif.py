@@ -74,6 +74,9 @@ def to_sarif(result: ScanResult) -> str:
                         "pythonMode": result.python_mode,
                         "pythonAstFiles": result.python_ast_files,
                         "pythonAstFallbacks": result.python_ast_fallbacks,
+                        "coverage": dict(result.coverage),
+                        "limits": dict(result.limits),
+                        "incompleteReasons": list(result.incomplete_reasons),
                     },
                 }
             ],

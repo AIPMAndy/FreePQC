@@ -13,7 +13,7 @@ For existing applications, first establish the inventory and review owners rathe
 
     python -m freepqc scan . --format json --output pqc.json --fail-on-truncated
 
-Exit codes: 0 completed; 1 operational error; 2 configured priority threshold met; 3 incomplete scan when the incomplete-scan gate is enabled. Per-file size skips, filesystem read/traversal errors, and AST fallbacks mark the scan incomplete. Normal exclusions are still outside the scope.
+Exit codes: 0 completed; 1 operational error; 2 configured priority threshold met; 3 incomplete scan when the incomplete-scan gate is enabled. Directory-entry, file, byte and finding limits, filesystem read/traversal errors or detected file changes, and AST fallbacks mark the scan incomplete. Normal exclusions are still outside the scope. Consult [coverage metadata](COVERAGE.md) to distinguish observed exclusions from processing failures.
 
 Use a reviewed list of exclusions with repeated --exclude arguments. Do not interpret excluded systems as safe.
 

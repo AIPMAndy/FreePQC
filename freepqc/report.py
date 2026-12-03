@@ -20,6 +20,28 @@ def to_json(result: ScanResult) -> str:
     return json.dumps(result.to_dict(), indent=2, ensure_ascii=False) + "\n"
 
 
+def coverage_lines(result: ScanResult) -> list[str]:
+    """Render bounded coverage metadata without exposing excluded paths."""
+    lines = [
+        "## Scan scope and completeness",
+        "",
+        "- Incomplete reasons: " + (", ".join(result.incomplete_reasons) or "none"),
+        "- Limits: " + ", ".join(f"{key}={value}" for key, value in result.limits.items()),
+        "",
+        "| Observed scope / skip reason | Count |",
+        "|---|---:|",
+    ]
+    lines.extend(f"| {key} | {value} |" for key, value in result.coverage.items())
+    lines.extend([
+        "",
+        "Counts describe observed entries only. Descendants of pruned directories are "
+        "not enumerated. Excluded and unsupported inputs are outside the scan scope; "
+        "a complete in-scope scan does not establish repository-wide coverage.",
+        "",
+    ])
+    return lines
+
+
 def to_markdown(result: ScanResult) -> str:
     counts = Counter(item.severity for item in result.findings)
     lines = [
@@ -41,6 +63,8 @@ def to_markdown(result: ScanResult) -> str:
         f"Info: {counts.get('info', 0)}",
         "",
     ]
+
+    lines.extend(coverage_lines(result))
 
     if not result.findings:
         lines.extend([
@@ -85,7 +109,7 @@ def to_markdown(result: ScanResult) -> str:
     ])
     if result.truncated:
         lines.append(
-            "- A configured limit, read/traversal error, or Python AST fallback occurred; this report is incomplete."
+            "- A configured limit, filesystem error/change, or Python AST fallback occurred; this report is incomplete."
         )
     lines.extend([
         "",

@@ -56,9 +56,9 @@ Fail the CI job if configured safety limits truncate the scan:
 
     freepqc scan . --fail-on-truncated
 
-Default safety limits are 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. Override them with `--max-files`, `--max-file-bytes`, `--max-total-bytes`, and `--max-findings` when needed. Exit code 3 indicates an incomplete scan when `--fail-on-truncated` is enabled.
+Default safety limits are 100,000 directory entries, 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. Override them with `--max-entries`, `--max-files`, `--max-file-bytes`, `--max-total-bytes`, and `--max-findings` when needed. Exit code 3 indicates an incomplete scan when `--fail-on-truncated` is enabled. All report formats provide scope counts, configured limits, and explicit incomplete reasons. See [scan coverage and limits](docs/COVERAGE.md) for exact semantics.
 
-The scanner never uploads source code. It skips common key and certificate containers and sensitive directories by default. Reports contain matched algorithm markers rather than entire source lines and are written locally. Reports avoid including the absolute local checkout path. Existing output files are never overwritten; choose a new report path for each run. Existing output files are never overwritten; choose a new report path for each run.
+The scanner never uploads source code. It skips common key and certificate containers and sensitive directories by default. Reports contain matched algorithm markers rather than entire source lines and are written locally. Reports avoid including the absolute local checkout path. Existing output files are never overwritten; choose a new report path for each run.
 
 ### Engineering workflow (v0.2)
 
@@ -145,7 +145,7 @@ FreePQC 目前是早期的风险盘点和分诊工具，不是正式密码学审
 
     python -m freepqc scan . --format json --output freepqc-report.json
 
-扫描过程不会上传源代码，报告保存在本地。默认限制为最多 2,000 个候选文件、单文件 1 MB、总输入 32 MB、最多 5,000 条发现；可通过命令行参数调整。
+扫描过程不会上传源代码，报告保存在本地。默认限制为最多 100,000 个目录条目、2,000 个候选文件、单文件 1 MB、总输入 32 MB、最多 5,000 条发现；可通过命令行参数调整。所有报告均提供实际观察范围、跳过原因、预算及不完整原因；被排除目录的子文件不遍历、不估算。显式扫描敏感目录或其中的文件会被拒绝。详见 [覆盖范围与限制](docs/COVERAGE.md)。
 
 ### 工程集成与迁移清单
 
