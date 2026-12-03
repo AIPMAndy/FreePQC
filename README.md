@@ -52,6 +52,12 @@ Use a CI-friendly exit code when high-severity findings are present:
 
     freepqc scan . --fail-on high
 
+Fail the CI job if configured safety limits truncate the scan:
+
+    freepqc scan . --fail-on-truncated
+
+Default safety limits are 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. Override them with `--max-files`, `--max-file-bytes`, `--max-total-bytes`, and `--max-findings` when needed. Exit code 3 indicates an incomplete scan when `--fail-on-truncated` is enabled.
+
 The scanner never uploads source code. It skips common key and certificate containers and sensitive directories by default. Reports contain matched algorithm markers rather than entire source lines and are written locally.
 
 ### Example finding
@@ -126,7 +132,7 @@ FreePQC 目前是早期的风险盘点和分诊工具，不是正式密码学审
 
     python -m freepqc scan . --format json --output freepqc-report.json
 
-扫描过程不会上传源代码，报告保存在本地。
+扫描过程不会上传源代码，报告保存在本地。默认限制为最多 2,000 个候选文件、单文件 1 MB、总输入 32 MB、最多 5,000 条发现；可通过命令行参数调整。
 
 ### 项目原则
 
