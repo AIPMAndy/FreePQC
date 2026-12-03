@@ -1,0 +1,73 @@
+"""Markdown and JSON report renderers."""
+
+from __future__ import annotations
+
+from collections import Counter
+import json
+
+from freepqc.scanner import ScanResult
+
+
+def to_json(result: ScanResult) -> str:
+    return json.dumps(result.to_dict(), indent=2, ensure_ascii=False) + "\n"
+
+
+def to_markdown(result: ScanResult) -> str:
+    counts = Counter(item.severity for item in result.findings)
+    lines = [
+        "# FreePQC readiness report",
+        "",
+        "> Automated pattern-based triage. This report is not a cryptographic audit, "
+        "compliance certification, or proof of post-quantum readiness.",
+        "",
+        f"- Scan target: {result.root}",
+        f"- Files scanned: {result.scanned_files}",
+        f"- Files skipped: {result.skipped_files}",
+        f"- Findings: {len(result.findings)}",
+        f"- High: {counts.get('high', 0)} · Medium: {counts.get('medium', 0)} · "
+        f"Info: {counts.get('info', 0)}",
+        "",
+    ]
+
+    if not result.findings:
+        lines.extend([
+            "## Result",
+            "",
+            "No configured pattern matches were found. This does **not** prove "
+            "that the project is post-quantum ready.",
+            "",
+        ])
+    else:
+        lines.extend(["## Findings", ""])
+        for index, finding in enumerate(result.findings, start=1):
+            evidence = finding.evidence.replace("|", "\\|")
+            lines.extend([
+                f"### {index}. [{finding.severity.upper()}] {finding.rule_id}: {finding.title}",
+                "",
+                f"- **Category:** {finding.category}",
+                f"- **Algorithm / signal:** {finding.algorithm}",
+                f"- **Location:** {finding.file}:{finding.line}",
+                f"- **Confidence:** {finding.confidence}",
+                f"- **Evidence:** {evidence}",
+                "",
+                finding.message,
+                "",
+                f"**Suggested next step:** {finding.recommendation}",
+                "",
+            ])
+
+    lines.extend([
+        "## Important limitations",
+        "",
+        "- Pattern matching can produce false positives and false negatives.",
+        "- Dynamic algorithm selection, generated code, binaries, vendored code, "
+        "runtime configuration, and external services may not be covered.",
+        "- A PQC algorithm name is not proof of a correct or validated implementation.",
+        "- Do not change cryptographic algorithms by search-and-replace. Validate "
+        "protocol compatibility, implementation quality, key lifecycle, and rollback.",
+        "- Have qualified security engineers review important findings.",
+        "",
+        "Generated locally by FreePQC. Source code is not uploaded.",
+        "",
+    ])
+    return "\n".join(lines)
