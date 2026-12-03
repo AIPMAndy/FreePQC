@@ -23,5 +23,7 @@ def test_markdown_report_has_limitations_and_locations():
 
     assert "# FreePQC readiness report" in report
     assert "Location:" in report
+    assert "Bytes scanned:" in report
+    assert "Scan truncated: no" in report
     assert "not a cryptographic audit" in report
     assert "Source code is not uploaded" in report
