@@ -18,6 +18,7 @@ FreePQC uses deterministic text patterns to find places that deserve human revie
 | PQC-003 | ECDH, X25519, common curves and related APIs | Shor's algorithm is relevant to elliptic-curve discrete logarithms | Actual key-establishment use and supported hybrid transition |
 | PQC-004 | ECDSA, EdDSA, Ed25519 and common signature identifiers | Classical public-key signatures need a post-quantum migration plan | Signing and verification paths, certificates, identity and software updates |
 | PQC-005 | ML-KEM, ML-DSA, SLH-DSA and predecessor names | Helps inventory migration work already in progress | Exact standard, parameter set, provider, implementation validation and protocol integration |
+| PQC-006 | RSA signature algorithms such as SHA256withRSA, RSASSA-PSS and RS256 | Shor-relevant classical RSA signatures need a post-quantum migration plan | Signing and verification paths, certificates, identity and software-update trust roots |
 | CRYPTO-001 | MD5 and SHA-1 | Separate, known classical collision weaknesses | Whether used for integrity, signatures, certificates or password storage |
 | CRYPTO-002 | TLS / SSL version strings | Protocol version alone does not prove PQC or hybrid support | TLS library, negotiated groups, certificate chain and deployed configuration |
 | CRYPTO-003 | Common cryptographic library names | Helps locate dependencies that may need vendor review | Exact version, enabled algorithms, transitive dependencies and vendor roadmap |

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1 — Independent acceptance fixes
+
+- Refuse to overwrite existing report files and symlinks.
+- Apply exclude patterns to explicit single-file scans.
+- Detect spaced Java and Node.js API calls without storing adjacent argument values.
+- Separate RSA digital-signature findings from ECDSA/EdDSA findings.
+- Escape untrusted file paths in Markdown reports and migration worklists.
+- Mark directory traversal errors as incomplete scans.
+- Remove absolute local checkout paths from SARIF output.
+
 ## 0.2.0 — Engineering workflow and migration triage
 
 - SARIF 2.1.0 and evidence-linked migration worklists.

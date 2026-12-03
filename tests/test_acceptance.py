@@ -81,8 +81,8 @@ def test_acceptance_rsa_signature_is_not_labeled_ecdsa(tmp_path):
     java = tmp_path / "Signature.java"
     java.write_text('Signature.getInstance("SHA256withRSA");', encoding="utf-8")
     findings = scan_path(java).findings
-    assert any(f.rule_id == "PQC-004" for f in findings)
-    assert any("RSA" in f.algorithm for f in findings if f.rule_id == "PQC-004")
+    assert any(f.rule_id == "PQC-006" for f in findings)
+    assert any(f.algorithm == "RSA signatures" for f in findings if f.rule_id == "PQC-006")
 
 
 def test_acceptance_markdown_escapes_untrusted_file_path(tmp_path):
@@ -133,7 +133,15 @@ def test_acceptance_scan_real_mixed_project(tmp_path):
     payload = json.loads(completed.stdout)
     assert payload["scanned_files"] == 4
     assert payload["skipped_files"] == 1
-    assert {"PQC-001", "PQC-005", "CRYPTO-001"} <= {f["rule_id"] for f in payload["findings"]}
+    assert {"PQC-006", "PQC-005", "CRYPTO-001"} <= {f["rule_id"] for f in payload["findings"]}
     assert all(f["file"] != "safe.txt" for f in payload["findings"])
     assert all(f["file"] != "secrets.json" for f in payload["findings"])
     assert "not-for-export" not in completed.stdout
+
+
+def test_acceptance_ecdsa_signature_stays_in_ecdsa_rule(tmp_path):
+    source = tmp_path / "Signature.java"
+    source.write_text('Signature.getInstance("SHA256withECDSA");', encoding="utf-8")
+    findings = scan_path(source).findings
+    assert any(f.rule_id == "PQC-004" for f in findings)
+    assert not any(f.rule_id == "PQC-006" for f in findings)

@@ -90,7 +90,7 @@ class ScanResult:
                 "No finding does not prove post-quantum readiness.",
                 "Dynamic, generated, binary, vendored, runtime, and external-service "
                 "cryptography may not be detected.",
-                "Configured file, byte, and finding limits may truncate a scan.",
+                "Configured limits or file-system read/traversal errors may make a scan incomplete.",
             ],
         }
 
@@ -116,12 +116,15 @@ def _matches_exclude(relative_path: str, patterns: list[str]) -> bool:
     )
 
 
-def _candidate_paths(root: Path, excludes: list[str]):
+def _candidate_paths(root: Path, excludes: list[str], on_error=None):
     if root.is_file():
-        yield root
+        if not _matches_exclude(root.name, excludes) and not _matches_exclude(root.as_posix(), excludes):
+            yield root
         return
 
-    for current, directories, filenames in os.walk(root, topdown=True, followlinks=False):
+    for current, directories, filenames in os.walk(
+        root, topdown=True, followlinks=False, onerror=on_error
+    ):
         current_path = Path(current)
         kept = []
         for directory in sorted(directories):
@@ -184,7 +187,11 @@ def scan_path(
     visited_files = 0
     findings: list[Finding] = []
 
-    for path in _candidate_paths(root, exclude_patterns):
+    def note_walk_error(_error: OSError) -> None:
+        nonlocal truncated
+        truncated = True
+
+    for path in _candidate_paths(root, exclude_patterns, note_walk_error):
         if visited_files >= max_files:
             truncated = True
             break
@@ -269,7 +276,7 @@ def scan_path(
                         file=relative_path,
                         line=line_number,
                         # Store only the matched marker, not the full source line.
-                        evidence=match.group(0)[:80],
+                        evidence=next((value for value in match.groupdict().values() if value), match.group(0))[:80],
                         message=rule.message,
                         recommendation=rule.recommendation,
                     )

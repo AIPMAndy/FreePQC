@@ -28,10 +28,10 @@ RULES = (
             r"\brsaEncryption\b|\bssh-rsa\b|\bRSA_(?:PUBLIC|PRIVATE|PSS|OAEP)\b|"
             r"\bRSAKeyPair\b|\brsa\.(?:generate_private_key|new|GenerateKey|Sign|Verify)\b|"
             r"(?<=import )rsa\b|(?<=, )rsa\b|"
-            r"\bcrypto/rsa\b|\bRS(?:256|384|512)\b|\bPS(?:256|384|512)\b|"
-            r"""(?<=getInstance\(")RSA(?=")|(?<=generateKeyPairSync\(")rsa(?=")|"""
-            r"""(?<=generateKeyPairSync\(')rsa(?=')|(?<=generateKeyPair\(")rsa(?=")|"""
-            r"""(?<=generateKeyPair\(')rsa(?=')|(?<=generateKeyPair\(")rsa-pss(?=")"""
+            r"\bcrypto/rsa\b|"
+            r"""KeyPairGenerator\s*\.\s*getInstance\s*\(\s*["'](?P<marker>RSA)["']|"""
+            r"""generateKeyPairSync\s*\(\s*["'](?P<marker2>rsa(?:-pss)?)["']|"""
+            r"""generateKeyPair\s*\(\s*["'](?P<marker3>rsa(?:-pss)?)["']"""
         ),
         severity="high",
         category="Classical public-key cryptography",
@@ -54,7 +54,8 @@ RULES = (
         title="Finite-field Diffie-Hellman usage",
         pattern=(
             r"\bDiffie[- ]Hellman\b|\bDHParameterSpec\b|\bDH_(?:PUBLIC|PRIVATE)_KEY\b|"
-            r"""(?<=getInstance\(")DH(?=")|\bcrypto/dh\b|\bdiffie-hellman-group(?:14|16|18)-sha(?:1|256|512)\b|"""
+            r"""KeyAgreement\s*\.\s*getInstance\s*\(\s*["'](?P<marker>DH)["']|"""
+            r"\bcrypto/dh\b|\bdiffie-hellman-group(?:14|16|18)-sha(?:1|256|512)\b|"
             r"\bdh\.generate_parameters\b"
         ),
         severity="high",
@@ -102,7 +103,7 @@ RULES = (
         pattern=(
             r"\b(?:ECDSA|Ed25519|Ed448|EdDSA|ssh-ed25519|ES256|ES384|ES512)\b|"
             r"\bDSA_(?:PUBLIC|PRIVATE)_KEY\b|"
-            r"\b(?:SHA(?:1|224|256|384|512)with(?:RSA|ECDSA|DSA)|RSASSA-PSS)\b|"
+            r"\b(?:SHA(?:1|224|256|384|512)with(?:ECDSA|DSA))\b|"
             r"\bcrypto/(?:ecdsa|ed25519|dsa)\b|"
             r"\b(?:ecdsa|ed25519)\.(?:SigningKey|VerifyingKey|PrivateKey|PublicKey)\b"
         ),
@@ -120,6 +121,29 @@ RULES = (
             "updates, identity, certificates, and signed data. Evaluate standardised "
             "post-quantum signatures such as ML-DSA or SLH-DSA with protocol-level "
             "interoperability and lifecycle testing."
+        ),
+    ),
+    Rule(
+        rule_id="PQC-006",
+        title="RSA digital signature usage",
+        pattern=(
+            r"\b(?:SHA(?:1|224|256|384|512)withRSA|RSASSA-PSS|RS(?:256|384|512)|PS(?:256|384|512))\b|"
+            r"\bcrypto/(?:rsa|rsa-pss)\b"
+        ),
+        severity="high",
+        category="Classical digital signatures",
+        algorithm="RSA signatures",
+        confidence="high",
+        message=(
+            "RSA digital signatures rely on integer factorisation and could be "
+            "undermined by a sufficiently capable fault-tolerant quantum computer "
+            "running Shor's algorithm."
+        ),
+        recommendation=(
+            "Identify signing and verification paths, certificate chains, identity "
+            "systems, and software-update trust roots. Evaluate ML-DSA (FIPS 204) "
+            "or SLH-DSA (FIPS 205) with protocol, interoperability, key-lifecycle, "
+            "and rollback testing."
         ),
     ),
     Rule(

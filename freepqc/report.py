@@ -4,8 +4,15 @@ from __future__ import annotations
 
 from collections import Counter
 import json
+import re
 
 from freepqc.scanner import ScanResult
+
+
+def _escape_markdown(value: str) -> str:
+    """Escape untrusted file paths and marker text before Markdown rendering."""
+    value = value.replace("\r", " ").replace("\n", " ")
+    return re.sub(r"([\\`*_{}\[\]<>()#+.!|])", r"\\\1", value)
 
 
 def to_json(result: ScanResult) -> str:
@@ -43,13 +50,14 @@ def to_markdown(result: ScanResult) -> str:
     else:
         lines.extend(["## Findings", ""])
         for index, finding in enumerate(result.findings, start=1):
-            evidence = finding.evidence.replace("|", "\\|")
+            evidence = _escape_markdown(finding.evidence)
+            safe_file = _escape_markdown(finding.file)
             lines.extend([
                 f"### {index}. [{finding.severity.upper()}] {finding.rule_id}: {finding.title}",
                 "",
                 f"- **Category:** {finding.category}",
                 f"- **Algorithm / signal:** {finding.algorithm}",
-                f"- **Location:** {finding.file}:{finding.line}",
+                f"- **Location:** {safe_file}:{finding.line}",
                 f"- **Confidence:** {finding.confidence}",
                 f"- **Evidence:** {evidence}",
                 "",

@@ -35,7 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument(
         "--output",
         type=Path,
-        help="Write the report to this file. If omitted, print to stdout.",
+        help="Create a new report file; never overwrite an existing path. If omitted, print to stdout.",
     )
     scan.add_argument(
         "--exclude",
@@ -70,7 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument(
         "--fail-on-truncated",
         action="store_true",
-        help="Exit with code 3 if a configured scan limit is reached.",
+        help="Exit with code 3 if the scan is incomplete due to limits or read/traversal errors.",
     )
     scan.add_argument(
         "--fail-on",
@@ -101,7 +101,9 @@ def main(argv: list[str] | None = None) -> int:
         report = render[args.format](result)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(report, encoding="utf-8")
+            # Exclusive creation refuses existing files, hard links, and symlinks.
+            with args.output.open("x", encoding="utf-8") as stream:
+                stream.write(report)
             print(f"FreePQC report written to {args.output}")
         else:
             sys.stdout.write(report)

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from urllib.parse import quote
 
 from freepqc import __version__
@@ -13,9 +12,6 @@ from freepqc.scanner import ScanResult
 
 def to_sarif(result: ScanResult) -> str:
     """Export stable rule IDs and repository-relative artifact locations."""
-    root = Path(result.root)
-    source_root = root.parent if root.is_file() else root
-    base_uri = source_root.as_uri().rstrip("/") + "/"
     rules = [
         {
             "id": rule.rule_id,
@@ -47,7 +43,6 @@ def to_sarif(result: ScanResult) -> str:
                     "physicalLocation": {
                         "artifactLocation": {
                             "uri": quote(item.file, safe="/"),
-                            "uriBaseId": "%SRCROOT%",
                         },
                         "region": {"startLine": item.line},
                     }
@@ -71,7 +66,6 @@ def to_sarif(result: ScanResult) -> str:
                             "rules": rules,
                         }
                     },
-                    "originalUriBaseIds": {"%SRCROOT%": {"uri": base_uri}},
                     "results": results,
                     "properties": {
                         "scanTruncated": result.truncated,

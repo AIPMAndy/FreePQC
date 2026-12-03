@@ -58,7 +58,7 @@ Fail the CI job if configured safety limits truncate the scan:
 
 Default safety limits are 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. Override them with `--max-files`, `--max-file-bytes`, `--max-total-bytes`, and `--max-findings` when needed. Exit code 3 indicates an incomplete scan when `--fail-on-truncated` is enabled.
 
-The scanner never uploads source code. It skips common key and certificate containers and sensitive directories by default. Reports contain matched algorithm markers rather than entire source lines and are written locally.
+The scanner never uploads source code. It skips common key and certificate containers and sensitive directories by default. Reports contain matched algorithm markers rather than entire source lines and are written locally. Existing output files are never overwritten; choose a new report path for each run.
 
 ### Engineering workflow (v0.2)
 
@@ -84,7 +84,7 @@ SARIF is intended for code-scanning review, not CVSS vulnerability scoring. See 
 | RSA | Code/API and configuration markers | High-priority migration review |
 | Finite-field DH | DH API and configuration markers | High-priority migration review |
 | ECC / ECDH | X25519, ECDH, common curves and APIs | High-priority migration review |
-| Classical signatures | ECDSA, EdDSA, Ed25519 and related markers | High-priority migration review |
+| Classical signatures | ECDSA, EdDSA, Ed25519, RSA signatures and related markers | High-priority migration review |
 | MD5 / SHA-1 | Common API and algorithm markers | Separate legacy-cryptography review; not a PQC finding |
 | AES / ChaCha20 / SHA-2 / SHA-3 | Common cipher and hash markers | Inventory only; review key sizes and context separately |
 | PQC markers | ML-KEM, ML-DSA, SLH-DSA and predecessor names | Inventory signal only; not implementation validation |

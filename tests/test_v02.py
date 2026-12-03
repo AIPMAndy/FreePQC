@@ -57,7 +57,7 @@ def test_node_and_jwt_markers(tmp_path):
     )
     found = scan_path(source).findings
     assert any(item.rule_id == "PQC-001" and item.line == 1 for item in found)
-    assert any(item.rule_id == "PQC-001" and item.line == 2 for item in found)
+    assert any(item.rule_id == "PQC-006" and item.line == 2 for item in found)
     assert any(item.rule_id == "PQC-004" and item.line == 3 for item in found)
 
 
@@ -101,3 +101,11 @@ def test_cli_new_formats(tmp_path, capsys):
 def test_skipped_oversized_file_is_incomplete(tmp_path):
     (tmp_path / "a.py").write_text("x" * 100, encoding="utf-8")
     assert scan_path(tmp_path, max_file_bytes=10).truncated
+
+
+def test_rsa_signature_uses_dedicated_rule(tmp_path):
+    source = tmp_path / "Signature.java"
+    source.write_text('Signature.getInstance("SHA256withRSA");', encoding="utf-8")
+    findings = scan_path(source).findings
+    assert any(item.rule_id == "PQC-006" for item in findings)
+    assert not any(item.rule_id == "PQC-004" for item in findings)
