@@ -13,12 +13,12 @@ from freepqc.rules import COMPILED_RULES
 DEFAULT_IGNORES = {
     ".git", ".hg", ".svn", ".venv", "venv", "__pycache__", ".pytest_cache",
     ".mypy_cache", ".ruff_cache", "node_modules", "vendor", "dist", "build",
-    "target", ".next", ".turbo", "coverage", ".idea",
+    "target", ".next", ".turbo", "coverage", ".idea", "secrets", "credentials", "keys", ".ssh", ".aws",
 }
 
 SENSITIVE_SUFFIXES = {
     ".pem", ".key", ".p12", ".pfx", ".p7b", ".p7c", ".jks",
-    ".keystore", ".der",
+    ".keystore", ".der", ".crt", ".cer", ".ppk", ".gpg", ".asc", ".kdb",
 }
 SENSITIVE_NAMES = {
     "id_rsa", "id_ed25519", "id_ecdsa", "private.key", "server.key",
@@ -143,6 +143,8 @@ def scan_path(
         raise FileNotFoundError(f"Scan target does not exist: {root}")
     if root.is_symlink():
         raise ValueError("Refusing to scan a symbolic link as the scan root.")
+    if not root.is_file() and not root.is_dir():
+        raise ValueError("Scan target must be a regular file or directory.")
     root = root.resolve()
     if max_file_bytes < 1:
         raise ValueError("max_file_bytes must be at least 1")
@@ -160,7 +162,13 @@ def scan_path(
             if path.stat().st_size > max_file_bytes:
                 skipped_files += 1
                 continue
-            raw = path.read_bytes()
+            # Cap the read itself as well as checking stat size to avoid an
+            # unexpectedly growing file causing an unbounded read.
+            with path.open("rb") as stream:
+                raw = stream.read(max_file_bytes + 1)
+            if len(raw) > max_file_bytes:
+                skipped_files += 1
+                continue
         except OSError:
             skipped_files += 1
             continue
@@ -184,7 +192,8 @@ def scan_path(
             if not stripped:
                 continue
             for rule, pattern in COMPILED_RULES:
-                if pattern.search(line):
+                match = pattern.search(line)
+                if match:
                     findings.append(
                         Finding(
                             rule_id=rule.rule_id,
@@ -195,7 +204,7 @@ def scan_path(
                             confidence=rule.confidence,
                             file=relative_path,
                             line=line_number,
-                            evidence=stripped[:240],
+                            evidence=match.group(0)[:80],
                             message=rule.message,
                             recommendation=rule.recommendation,
                         )
