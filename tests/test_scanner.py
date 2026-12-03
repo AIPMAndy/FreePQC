@@ -118,7 +118,6 @@ def test_finding_limit_marks_scan_incomplete(tmp_path):
 
 
 def test_report_root_is_portable_and_does_not_leak_absolute_path(tmp_path):
-    import json
     from freepqc.report import to_json, to_markdown
 
     (tmp_path / "app.py").write_text("rsa.generate_private_key()", encoding="utf-8")
