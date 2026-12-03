@@ -205,7 +205,30 @@ RULES = (
             "check maintenance and security advisories, and confirm runtime use "
             "before planning a migration."
         ),
-    ),
+    ),,
+    Rule(
+        rule_id="CRYPTO-004",
+        title="Symmetric cipher / modern hash inventory marker",
+        pattern=(
+            r"\bAES(?:[-_ ]?(?:128|192|256))?(?:[-_ ](?:GCM|CBC|CTR|CCM))?\b|"
+            r"\bChaCha20(?:[-_]?Poly1305)?\b|"
+            r"\bSHA[-_ ]?(?:256|384|512)\b|\bSHA3[-_ ]?(?:256|384|512)\b"
+        ),
+        severity="info",
+        category="Symmetric cryptography inventory",
+        algorithm="AES / ChaCha20 / SHA-2 / SHA-3",
+        confidence="low",
+        message=(
+            "A symmetric cipher or modern hash marker appears here. Shor's algorithm "
+            "does not directly break these primitives; generic quantum search can "
+            "change brute-force security margins, so key sizes and use cases need context."
+        ),
+        recommendation=(
+            "Inventory the purpose, key length, mode, and protocol. Review current "
+            "standards and long-term security margins; do not infer quantum safety or "
+            "vulnerability from an algorithm name alone."
+        ),
+    )
 )
 
 COMPILED_RULES = tuple(
