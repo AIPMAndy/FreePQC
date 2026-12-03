@@ -11,7 +11,11 @@ This roadmap is a working plan, not a promise of delivery dates.
 - [x] Markdown and JSON reports.
 - [x] CLI exit code for CI thresholds.
 - [x] Tests and GitHub Actions CI.
-- [x] Skip common private-key containers by default.
+- [x] Skip common private-key containers and sensitive directories by default.
+- [x] Bound file count, per-file bytes, total bytes, and finding count.
+- [x] Report incomplete scans and support a CI exit gate.
+- [x] Store matched markers rather than full source lines as evidence.
+- [x] Inventory symmetric ciphers and modern hashes separately from PQC findings.
 
 ## v0.2 — Better coverage and explainability
 
