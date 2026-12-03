@@ -4,7 +4,7 @@
 
 FreePQC is an open-source, local-first scanner that inventories cryptographic signals in source code and configuration, highlights algorithms that need post-quantum migration planning, and produces evidence-backed Markdown or JSON reports.
 
-[English](#english) · [简体中文](#简体中文) · [Security](SECURITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Roadmap](docs/ROADMAP.md)
+[English](#english) · [简体中文](#简体中文) · [Security](SECURITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Detection rules](docs/RULES.md) · [Roadmap](docs/ROADMAP.md)
 
 ## English
 
