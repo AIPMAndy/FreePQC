@@ -1,0 +1,28 @@
+# Security Policy
+
+## Scope
+
+FreePQC is an early-stage, local-first pattern scanner. It is not a cryptographic audit tool and must not be used as the sole basis for security, compliance, or migration decisions.
+
+## Reporting a vulnerability
+
+Please do not publish exploit details, credentials, private keys, customer source code, or sensitive reports in a public issue.
+
+Use GitHub's private vulnerability reporting for this repository if enabled. Otherwise, contact the repository maintainer through the contact details on the AIPMAndy GitHub profile and provide:
+- A concise description and impact.
+- The affected version or commit.
+- Reproduction steps using a minimal, non-sensitive example.
+- Any proposed mitigation.
+
+Do not attach real private keys or production secrets.
+
+## Data handling
+
+- The scanner runs locally and makes no network requests.
+- Source files are not uploaded by FreePQC.
+- Private-key and certificate-container file extensions are skipped by default.
+- Reports may contain source excerpts. Treat reports as sensitive if the scanned repository is sensitive.
+
+## Cryptographic guidance
+
+Do not implement custom cryptographic algorithms. Use maintained, standards-based libraries, verify protocol support, and obtain qualified security review before production migration.
