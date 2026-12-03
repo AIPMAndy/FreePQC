@@ -38,7 +38,9 @@ PQC algorithm names are inventory markers only. A match does not establish that 
 - All scanning happens locally.
 - No network requests are made.
 - Source contents are not uploaded.
-- Common private-key and certificate-container file types are skipped by default.
+- Common private-key and certificate-container file types, plus common secrets directories, are skipped by default.
+- Evidence stores matched algorithm markers rather than entire source lines.
+- Default resource bounds are 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. A reached limit marks the scan incomplete.
 - Reports can include source excerpts and should be handled according to the repository's data classification.
 
 ## Recommended human review
