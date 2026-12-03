@@ -5,8 +5,10 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 import fnmatch
 import os
+import stat
 from pathlib import Path
 
+from freepqc import __version__
 from freepqc.rules import COMPILED_RULES
 
 
@@ -23,6 +25,7 @@ SENSITIVE_SUFFIXES = {
 }
 SENSITIVE_NAMES = {
     "id_rsa", "id_ed25519", "id_ecdsa", "private.key", "server.key",
+    ".env", "credentials.json", "secrets.json", "service-account.json",
 }
 
 SUPPORTED_SUFFIXES = {
@@ -65,6 +68,7 @@ class ScanResult:
     scanned_files: int
     skipped_files: int
     bytes_scanned: int
+    bytes_read: int
     truncated: bool
     findings: tuple[Finding, ...]
 
@@ -72,11 +76,12 @@ class ScanResult:
         return {
             "schema_version": "1.0",
             "tool": "FreePQC",
-            "tool_version": "0.1.0",
+            "tool_version": __version__,
             "root": self.root,
             "scanned_files": self.scanned_files,
             "skipped_files": self.skipped_files,
             "bytes_scanned": self.bytes_scanned,
+            "bytes_read": self.bytes_read,
             "truncated": self.truncated,
             "findings_count": len(self.findings),
             "findings": [finding.to_dict() for finding in self.findings],
@@ -91,7 +96,12 @@ class ScanResult:
 
 
 def _is_sensitive(path: Path) -> bool:
-    return path.suffix.lower() in SENSITIVE_SUFFIXES or path.name.lower() in SENSITIVE_NAMES
+    name = path.name.lower()
+    return (
+        path.suffix.lower() in SENSITIVE_SUFFIXES
+        or name in SENSITIVE_NAMES
+        or name.startswith(".env.")
+    )
 
 
 def _is_supported(path: Path) -> bool:
@@ -114,7 +124,7 @@ def _candidate_paths(root: Path, excludes: list[str]):
     for current, directories, filenames in os.walk(root, topdown=True, followlinks=False):
         current_path = Path(current)
         kept = []
-        for directory in directories:
+        for directory in sorted(directories):
             candidate = current_path / directory
             relative = candidate.relative_to(root).as_posix()
             if directory in DEFAULT_IGNORES or candidate.is_symlink():
@@ -124,7 +134,7 @@ def _candidate_paths(root: Path, excludes: list[str]):
             kept.append(directory)
         directories[:] = kept
 
-        for filename in filenames:
+        for filename in sorted(filenames):
             candidate = current_path / filename
             if candidate.is_symlink():
                 continue
@@ -169,6 +179,7 @@ def scan_path(
     scanned_files = 0
     skipped_files = 0
     bytes_scanned = 0
+    bytes_read = 0
     truncated = False
     visited_files = 0
     findings: list[Finding] = []
@@ -183,28 +194,43 @@ def scan_path(
             skipped_files += 1
             continue
         try:
-            file_size = path.stat().st_size
-            if file_size > max_file_bytes:
+            # Refuse non-regular files (including named pipes). On platforms
+            # supporting them, use no-follow and nonblocking flags as well.
+            if not stat.S_ISREG(path.lstat().st_mode):
                 skipped_files += 1
                 continue
-            if bytes_scanned + file_size > max_total_bytes:
-                truncated = True
-                break
-            # Cap the read itself as well as checking stat size to avoid an
-            # unexpectedly growing file causing an unbounded read.
-            with path.open("rb") as stream:
-                raw = stream.read(max_file_bytes + 1)
-            if len(raw) > max_file_bytes:
-                skipped_files += 1
-                continue
-            if bytes_scanned + len(raw) > max_total_bytes:
-                truncated = True
-                break
+            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+            fd = os.open(path, flags)
+            with os.fdopen(fd, "rb") as stream:
+                info = os.fstat(stream.fileno())
+                if not stat.S_ISREG(info.st_mode):
+                    skipped_files += 1
+                    continue
+                file_size = info.st_size
+                if file_size > max_file_bytes:
+                    skipped_files += 1
+                    truncated = True
+                    continue
+                remaining = max_total_bytes - bytes_read
+                if file_size > remaining:
+                    truncated = True
+                    break
+                raw = stream.read(min(max_file_bytes, remaining))
+                bytes_read += len(raw)
+                if os.fstat(stream.fileno()).st_size > len(raw):
+                    skipped_files += 1
+                    truncated = True
+                    continue
         except OSError:
             skipped_files += 1
+            truncated = True
             continue
 
-        if b"\x00" in raw:
+        # Skip embedded PEM private-key material even when the extension looks
+        # like source or configuration. This is not a general secret detector.
+        if b"\x00" in raw or (
+            b"-----BEGIN " in raw and b"PRIVATE KEY-----" in raw
+        ):
             skipped_files += 1
             continue
         try:
@@ -266,6 +292,7 @@ def scan_path(
         scanned_files=scanned_files,
         skipped_files=skipped_files,
         bytes_scanned=bytes_scanned,
+        bytes_read=bytes_read,
         truncated=truncated,
         findings=tuple(findings),
     )

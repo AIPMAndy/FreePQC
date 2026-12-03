@@ -2,7 +2,7 @@
 
 **Know where your code depends on today's cryptography. Prepare for tomorrow's.**
 
-FreePQC is an open-source, local-first scanner that inventories cryptographic signals in source code and configuration, highlights algorithms that need post-quantum migration planning, and produces evidence-backed Markdown or JSON reports.
+FreePQC is an open-source, local-first scanner that inventories cryptographic signals in source code and configuration, highlights algorithms that need post-quantum migration planning, and produces evidence-backed Markdown, JSON, SARIF and migration worklist reports.
 
 [English](#english) · [简体中文](#简体中文) · [Security](SECURITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Detection rules](docs/RULES.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -22,7 +22,7 @@ FreePQC helps engineering teams answer a practical first question:
 - Flags visible use of RSA, finite-field Diffie–Hellman, elliptic-curve key exchange, and classical public-key signatures for migration review.
 - Separately identifies legacy MD5/SHA-1 references, TLS configuration references, cryptographic libraries, and standardised PQC algorithm markers.
 - Reports file, line, matched evidence, confidence, risk context, and suggested next steps.
-- Exports Markdown or JSON.
+- Exports Markdown, JSON, SARIF 2.1.0, or an evidence-linked migration worklist.
 - Runs without an API key, AI model, network connection, or third-party runtime dependency.
 
 ### What it does not do
@@ -59,6 +59,13 @@ Fail the CI job if configured safety limits truncate the scan:
 Default safety limits are 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. Override them with `--max-files`, `--max-file-bytes`, `--max-total-bytes`, and `--max-findings` when needed. Exit code 3 indicates an incomplete scan when `--fail-on-truncated` is enabled.
 
 The scanner never uploads source code. It skips common key and certificate containers and sensitive directories by default. Reports contain matched algorithm markers rather than entire source lines and are written locally.
+
+### Engineering workflow (v0.2)
+
+    python -m freepqc scan . --format sarif --output pqc.sarif
+    python -m freepqc scan . --format plan --output migration-worklist.md
+
+SARIF is intended for code-scanning review, not CVSS vulnerability scoring. See [CI and migration workflow](docs/WORKFLOW.md) for optional GitHub integration, safe report handling, and migration acceptance criteria.
 
 ### Example finding
 
@@ -111,7 +118,7 @@ FreePQC 是一个开源、本地运行的后量子密码学准备度扫描工具
 - 识别 RSA、有限域 Diffie–Hellman、椭圆曲线密钥交换和传统公钥签名相关线索。
 - 单独标记 MD5/SHA-1、TLS 配置、密码学库、对称密码 / 哈希和 PQC 算法名称。
 - 输出文件路径、行号、匹配到的算法标记、风险背景和建议，不复制整行源代码。
-- 支持 Markdown 与 JSON 报告。
+- 支持 Markdown、JSON、SARIF 2.1.0 和迁移任务清单。
 - 无需 API Key、无需调用大模型、无需联网，也没有第三方运行时依赖。
 
 ### 重要边界
@@ -133,6 +140,13 @@ FreePQC 目前是早期的风险盘点和分诊工具，不是正式密码学审
     python -m freepqc scan . --format json --output freepqc-report.json
 
 扫描过程不会上传源代码，报告保存在本地。默认限制为最多 2,000 个候选文件、单文件 1 MB、总输入 32 MB、最多 5,000 条发现；可通过命令行参数调整。
+
+### 工程集成与迁移清单
+
+    python -m freepqc scan . --format sarif --output pqc.sarif
+    python -m freepqc scan . --format plan --output migration-worklist.md
+
+详见 [CI 与迁移工作流](docs/WORKFLOW.md)。
 
 ### 项目原则
 

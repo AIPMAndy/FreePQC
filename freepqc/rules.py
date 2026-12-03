@@ -28,7 +28,10 @@ RULES = (
             r"\brsaEncryption\b|\bssh-rsa\b|\bRSA_(?:PUBLIC|PRIVATE|PSS|OAEP)\b|"
             r"\bRSAKeyPair\b|\brsa\.(?:generate_private_key|new|GenerateKey|Sign|Verify)\b|"
             r"(?<=import )rsa\b|(?<=, )rsa\b|"
-            r"\bKeyPairGenerator\.getInstance\([^)]*RSA[^)]*\)|\bcrypto/rsa\b"
+            r"\bcrypto/rsa\b|\bRS(?:256|384|512)\b|\bPS(?:256|384|512)\b|"
+            r"""(?<=getInstance\(")RSA(?=")|(?<=generateKeyPairSync\(")rsa(?=")|"""
+            r"""(?<=generateKeyPairSync\(')rsa(?=')|(?<=generateKeyPair\(")rsa(?=")|"""
+            r"""(?<=generateKeyPair\(')rsa(?=')|(?<=generateKeyPair\(")rsa-pss(?=")"""
         ),
         severity="high",
         category="Classical public-key cryptography",
@@ -51,7 +54,7 @@ RULES = (
         title="Finite-field Diffie-Hellman usage",
         pattern=(
             r"\bDiffie[- ]Hellman\b|\bDHParameterSpec\b|\bDH_(?:PUBLIC|PRIVATE)_KEY\b|"
-            r"\bKeyAgreement\.getInstance\([^)]*DH[^)]*\)|\bcrypto/dh\b|"
+            r"""(?<=getInstance\(")DH(?=")|\bcrypto/dh\b|\bdiffie-hellman-group(?:14|16|18)-sha(?:1|256|512)\b|"""
             r"\bdh\.generate_parameters\b"
         ),
         severity="high",
@@ -71,17 +74,17 @@ RULES = (
     ),
     Rule(
         rule_id="PQC-003",
-        title="Elliptic-curve key exchange usage",
+        title="Elliptic-curve key material or key exchange marker",
         pattern=(
             r"\b(?:ECDH|X25519|X448|Curve25519|secp(?:256k1|256r1|384r1|521r1)|"
             r"prime256v1|P-256|P-384|P-521)\b|"
             r"\belliptic\.P(?:256|384|521)\b|"
-            r"\bKeyAgreement\.getInstance\([^)]*ECDH[^)]*\)|"
+            r"\bcrypto/ecdh\b|\becdh-sha2-nistp(?:256|384|521)\b|\bcurve25519-sha256\b|"
             r"\bec\.generate_private_key\b"
         ),
         severity="high",
-        category="Classical key establishment",
-        algorithm="Elliptic-curve DH / ECDH",
+        category="Classical elliptic-curve cryptography",
+        algorithm="ECC / ECDH (actual use requires review)",
         confidence="high",
         message=(
             "Common elliptic-curve key-establishment schemes rely on discrete "
@@ -99,7 +102,8 @@ RULES = (
         pattern=(
             r"\b(?:ECDSA|Ed25519|Ed448|EdDSA|ssh-ed25519|ES256|ES384|ES512)\b|"
             r"\bDSA_(?:PUBLIC|PRIVATE)_KEY\b|"
-            r"\bSignature\.getInstance\([^)]*(?:RSA|ECDSA|DSA)[^)]*\)|"
+            r"\b(?:SHA(?:1|224|256|384|512)with(?:RSA|ECDSA|DSA)|RSASSA-PSS)\b|"
+            r"\bcrypto/(?:ecdsa|ed25519|dsa)\b|"
             r"\b(?:ecdsa|ed25519)\.(?:SigningKey|VerifyingKey|PrivateKey|PublicKey)\b"
         ),
         severity="high",
@@ -123,6 +127,7 @@ RULES = (
         title="Post-quantum algorithm marker",
         pattern=(
             r"\bML[-_]?KEM\b|\bKyber(?:-?\d+)?\b|\bML[-_]?DSA\b|"
+            r"\bX25519MLKEM768\b|\bSecP256r1MLKEM768\b|"
             r"\bDilithium(?:-?\d+)?\b|\bSLH[-_]?DSA\b|SPHINCS\+"
         ),
         severity="info",
@@ -145,7 +150,7 @@ RULES = (
         title="Legacy MD5 / SHA-1 hash marker",
         pattern=(
             r"\bMD5\b|\bSHA-?1\b|\bhashlib\.(?:md5|sha1)\b|"
-            r"\bMessageDigest\.getInstance\([^)]*(?:MD5|SHA-?1)[^)]*\)"
+            r"\bcrypto/(?:md5|sha1)\b"
         ),
         severity="medium",
         category="Legacy cryptography (not a PQC finding)",

@@ -21,7 +21,8 @@ Do not attach real private keys or production secrets.
 - The scanner runs locally and makes no network requests.
 - Source files are not uploaded by FreePQC.
 - Private-key and certificate-container file extensions are skipped by default.
-- Reports may contain source excerpts. Treat reports as sensitive if the scanned repository is sensitive.
+- Common environment and credential filenames, embedded PEM private-key blocks, and non-regular files are skipped. These checks are not a comprehensive secret detector.
+- Reports contain file paths and algorithm/API markers; SARIF includes the source-root URI. Treat reports as sensitive. Only upload reports after explicit review.
 
 ## Cryptographic guidance
 

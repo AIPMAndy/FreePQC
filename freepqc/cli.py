@@ -8,6 +8,8 @@ import sys
 
 from freepqc import __version__
 from freepqc.report import to_json, to_markdown
+from freepqc.sarif import to_sarif
+from freepqc.planning import to_plan
 from freepqc.scanner import scan_path
 
 
@@ -26,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("path", nargs="?", default=".", help="File or directory to scan.")
     scan.add_argument(
         "--format",
-        choices=("markdown", "json"),
+        choices=("markdown", "json", "sarif", "plan"),
         default="markdown",
         help="Report format (default: markdown).",
     )
@@ -95,7 +97,8 @@ def main(argv: list[str] | None = None) -> int:
             max_total_bytes=args.max_total_bytes,
             max_findings=args.max_findings,
         )
-        report = to_json(result) if args.format == "json" else to_markdown(result)
+        render = {"markdown": to_markdown, "json": to_json, "sarif": to_sarif, "plan": to_plan}
+        report = render[args.format](result)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(report, encoding="utf-8")

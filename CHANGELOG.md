@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — Engineering workflow and migration triage
+
+- SARIF 2.1.0 and evidence-linked migration worklists.
+- More Java, Node.js, JWT, Go, SSH and hybrid PQC markers.
+- Deterministic traversal, non-regular file checks, bounded reads including skipped binary input, and embedded private-key skipping.
+- Incomplete-scan reporting for oversized and unreadable files.
+- Regression tests and CI workflow documentation.
+
 ## 0.1.0 — Initial public MVP
 
 - Local-first source and configuration scanner.

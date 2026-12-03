@@ -22,13 +22,15 @@ This roadmap is a working plan, not a promise of delivery dates.
 - Add structured rules for more languages and cryptographic APIs.
 - Add configuration-aware detection for common TLS, SSH, certificate, and KMS settings.
 - Add rule documentation with positive and negative examples.
-- Add SARIF output for GitHub Code Scanning workflows.
+- [x] Export SARIF 2.1.0 for optional GitHub Code Scanning review.
+- [x] Expand API markers and harden resource bounds and private-key handling.
 - Add baseline and ignore-file support.
 - Add machine-readable dependency inventory.
 
 ## v0.3 — Migration planning
 
-- Generate a protocol and dependency migration checklist.
+- [x] Generate an evidence-linked initial migration worklist.
+- Add verified runtime and protocol inventory.
 - Track data confidentiality lifetime and migration priority.
 - Add inventory export for engineering and security teams.
 - Add validated-library and vendor-support reference catalogue.

@@ -31,3 +31,9 @@ jobs:
         run: pytest -q
       - name: Smoke-test CLI
         run: python -m freepqc scan tests/fixtures/vulnerable.py --format json
+      - name: Validate SARIF and migration worklist
+        run: |
+          python -m freepqc scan tests/fixtures --format sarif --output /tmp/freepqc.sarif
+          python -m json.tool /tmp/freepqc.sarif > /dev/null
+          python -m freepqc scan tests/fixtures --format plan --output /tmp/freepqc-plan.md
+          grep -q 'migration worklist' /tmp/freepqc-plan.md
