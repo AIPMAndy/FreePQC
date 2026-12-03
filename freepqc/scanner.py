@@ -125,7 +125,9 @@ def _candidate_paths(root: Path, excludes: list[str]):
             relative = candidate.relative_to(root).as_posix()
             if _matches_exclude(relative, excludes):
                 continue
-            if _is_supported(candidate):
+            # Include sensitive files only so the scanner can count them as skipped;
+            # their contents are never opened or read.
+            if _is_supported(candidate) or _is_sensitive(candidate):
                 yield candidate
 
 
