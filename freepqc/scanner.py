@@ -13,7 +13,8 @@ from freepqc.rules import COMPILED_RULES
 DEFAULT_IGNORES = {
     ".git", ".hg", ".svn", ".venv", "venv", "__pycache__", ".pytest_cache",
     ".mypy_cache", ".ruff_cache", "node_modules", "vendor", "dist", "build",
-    "target", ".next", ".turbo", "coverage", ".idea", "secrets", "credentials", "keys", ".ssh", ".aws",
+    "target", ".next", ".turbo", "coverage", ".idea", "secrets", "credentials",
+    "keys", ".ssh", ".aws",
 }
 
 SENSITIVE_SUFFIXES = {
@@ -63,6 +64,8 @@ class ScanResult:
     root: str
     scanned_files: int
     skipped_files: int
+    bytes_scanned: int
+    truncated: bool
     findings: tuple[Finding, ...]
 
     def to_dict(self) -> dict:
@@ -73,6 +76,8 @@ class ScanResult:
             "root": self.root,
             "scanned_files": self.scanned_files,
             "skipped_files": self.skipped_files,
+            "bytes_scanned": self.bytes_scanned,
+            "truncated": self.truncated,
             "findings_count": len(self.findings),
             "findings": [finding.to_dict() for finding in self.findings],
             "limitations": [
@@ -80,6 +85,7 @@ class ScanResult:
                 "No finding does not prove post-quantum readiness.",
                 "Dynamic, generated, binary, vendored, runtime, and external-service "
                 "cryptography may not be detected.",
+                "Configured file, byte, and finding limits may truncate a scan.",
             ],
         }
 
@@ -135,9 +141,12 @@ def scan_path(
     target: str | Path,
     *,
     excludes: list[str] | None = None,
+    max_files: int = 2_000,
     max_file_bytes: int = 1_000_000,
+    max_total_bytes: int = 32_000_000,
+    max_findings: int = 5_000,
 ) -> ScanResult:
-    """Scan a file or directory without making network requests or uploading content."""
+    """Scan a file or directory locally, with bounded resource use."""
     root = Path(target).expanduser()
     if not root.exists():
         raise FileNotFoundError(f"Scan target does not exist: {root}")
@@ -146,22 +155,41 @@ def scan_path(
     if not root.is_file() and not root.is_dir():
         raise ValueError("Scan target must be a regular file or directory.")
     root = root.resolve()
-    if max_file_bytes < 1:
-        raise ValueError("max_file_bytes must be at least 1")
+
+    for name, value in (
+        ("max_files", max_files),
+        ("max_file_bytes", max_file_bytes),
+        ("max_total_bytes", max_total_bytes),
+        ("max_findings", max_findings),
+    ):
+        if value < 1:
+            raise ValueError(f"{name} must be at least 1")
 
     exclude_patterns = list(excludes or [])
     scanned_files = 0
     skipped_files = 0
+    bytes_scanned = 0
+    truncated = False
+    visited_files = 0
     findings: list[Finding] = []
 
     for path in _candidate_paths(root, exclude_patterns):
+        if visited_files >= max_files:
+            truncated = True
+            break
+        visited_files += 1
+
         if _is_sensitive(path):
             skipped_files += 1
             continue
         try:
-            if path.stat().st_size > max_file_bytes:
+            file_size = path.stat().st_size
+            if file_size > max_file_bytes:
                 skipped_files += 1
                 continue
+            if bytes_scanned + file_size > max_total_bytes:
+                truncated = True
+                break
             # Cap the read itself as well as checking stat size to avoid an
             # unexpectedly growing file causing an unbounded read.
             with path.open("rb") as stream:
@@ -169,6 +197,9 @@ def scan_path(
             if len(raw) > max_file_bytes:
                 skipped_files += 1
                 continue
+            if bytes_scanned + len(raw) > max_total_bytes:
+                truncated = True
+                break
         except OSError:
             skipped_files += 1
             continue
@@ -186,29 +217,41 @@ def scan_path(
                 continue
 
         scanned_files += 1
+        bytes_scanned += len(raw)
         relative_path = path.relative_to(root if root.is_dir() else root.parent).as_posix()
+
+        stop_scan = False
         for line_number, line in enumerate(content.splitlines(), start=1):
-            stripped = line.strip()
-            if not stripped:
+            if not line.strip():
                 continue
             for rule, pattern in COMPILED_RULES:
                 match = pattern.search(line)
-                if match:
-                    findings.append(
-                        Finding(
-                            rule_id=rule.rule_id,
-                            title=rule.title,
-                            severity=rule.severity,
-                            category=rule.category,
-                            algorithm=rule.algorithm,
-                            confidence=rule.confidence,
-                            file=relative_path,
-                            line=line_number,
-                            evidence=match.group(0)[:80],
-                            message=rule.message,
-                            recommendation=rule.recommendation,
-                        )
+                if not match:
+                    continue
+                if len(findings) >= max_findings:
+                    truncated = True
+                    stop_scan = True
+                    break
+                findings.append(
+                    Finding(
+                        rule_id=rule.rule_id,
+                        title=rule.title,
+                        severity=rule.severity,
+                        category=rule.category,
+                        algorithm=rule.algorithm,
+                        confidence=rule.confidence,
+                        file=relative_path,
+                        line=line_number,
+                        # Store only the matched marker, not the full source line.
+                        evidence=match.group(0)[:80],
+                        message=rule.message,
+                        recommendation=rule.recommendation,
                     )
+                )
+            if stop_scan:
+                break
+        if stop_scan:
+            break
 
     findings.sort(
         key=lambda item: (
@@ -222,5 +265,7 @@ def scan_path(
         root=str(root),
         scanned_files=scanned_files,
         skipped_files=skipped_files,
+        bytes_scanned=bytes_scanned,
+        truncated=truncated,
         findings=tuple(findings),
     )
