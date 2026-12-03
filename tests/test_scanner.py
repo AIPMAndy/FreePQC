@@ -85,3 +85,33 @@ def test_skips_files_over_size_limit(tmp_path):
 
     assert result.scanned_files == 0
     assert result.skipped_files == 1
+
+
+def test_file_count_limit_marks_scan_incomplete(tmp_path):
+    (tmp_path / "one.py").write_text("print('one')", encoding="utf-8")
+    (tmp_path / "two.py").write_text("print('two')", encoding="utf-8")
+
+    result = scan_path(tmp_path, max_files=1)
+
+    assert result.scanned_files == 1
+    assert result.truncated is True
+
+
+def test_total_byte_limit_marks_scan_incomplete(tmp_path):
+    (tmp_path / "one.py").write_text("print('one')", encoding="utf-8")
+    (tmp_path / "two.py").write_text("print('two')", encoding="utf-8")
+
+    result = scan_path(tmp_path, max_total_bytes=12)
+
+    assert result.bytes_scanned <= 12
+    assert result.truncated is True
+
+
+def test_finding_limit_marks_scan_incomplete(tmp_path):
+    source = tmp_path / "crypto.py"
+    source.write_text("rsa.generate_private_key()\nrsa.generate_private_key()\n", encoding="utf-8")
+
+    result = scan_path(source, max_findings=1)
+
+    assert len(result.findings) == 1
+    assert result.truncated is True
