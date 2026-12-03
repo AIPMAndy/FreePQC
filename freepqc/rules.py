@@ -27,8 +27,7 @@ RULES = (
         pattern=(
             r"\brsaEncryption\b|\bssh-rsa\b|\bRSA_(?:PUBLIC|PRIVATE|PSS|OAEP)\b|"
             r"\bRSAKeyPair\b|\brsa\.(?:generate_private_key|new|GenerateKey|Sign|Verify)\b|"
-            r"\bfrom\s+cryptography\.[\w.]*asymmetric\s+import\s+[^\n]*\brsa\b|"
-            r"\bfrom\s+Crypto\.PublicKey\s+import\s+RSA\b|"
+            r"(?<=import )rsa\b|(?<=, )rsa\b|"
             r"\bKeyPairGenerator\.getInstance\([^)]*RSA[^)]*\)|\bcrypto/rsa\b"
         ),
         severity="high",
