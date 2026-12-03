@@ -20,15 +20,15 @@ def test_detects_pqc_markers_as_inventory_only():
 
     assert len(pqc_findings) == 3
     assert all(item.severity == "info" for item in pqc_findings)
+    assert any(item.rule_id == "CRYPTO-004" for item in result.findings)
 
 
 def test_skips_private_key_files_and_ignored_directories(tmp_path):
     (tmp_path / "src").mkdir()
     (tmp_path / "node_modules").mkdir()
-    (tmp_path / "keys").mkdir()
     (tmp_path / "src" / "app.py").write_text("print('hello')", encoding="utf-8")
     (tmp_path / "node_modules" / "dep.js").write_text("RSA", encoding="utf-8")
-    (tmp_path / "keys" / "server.pem").write_text("RSA PRIVATE KEY", encoding="utf-8")
+    (tmp_path / "server.pem").write_text("RSA PRIVATE KEY", encoding="utf-8")
 
     result = scan_path(tmp_path)
 
@@ -64,3 +64,24 @@ def test_rejects_invalid_max_file_size(tmp_path):
     except ValueError:
         return
     raise AssertionError("Expected ValueError")
+
+
+def test_evidence_does_not_leak_adjacent_secrets(tmp_path):
+    source = tmp_path / "auth.py"
+    source.write_text('api_token = "do-not-print-this"  # RSA', encoding="utf-8")
+
+    result = scan_path(source)
+    payload = result.to_dict()
+
+    assert any(item.evidence == "RSA" for item in result.findings)
+    assert "do-not-print-this" not in str(payload)
+
+
+def test_skips_files_over_size_limit(tmp_path):
+    source = tmp_path / "large.py"
+    source.write_text("x" * 100, encoding="utf-8")
+
+    result = scan_path(source, max_file_bytes=10)
+
+    assert result.scanned_files == 0
+    assert result.skipped_files == 1
