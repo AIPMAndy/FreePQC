@@ -22,7 +22,7 @@ Do not attach real private keys or production secrets.
 - Source files are not uploaded by FreePQC.
 - Private-key and certificate-container file extensions are skipped by default.
 - Common environment and credential filenames, embedded PEM private-key blocks, and non-regular files are skipped. These checks are not a comprehensive secret detector.
-- Reports contain file paths and algorithm/API markers; SARIF includes the source-root URI. Treat reports as sensitive. Only upload reports after explicit review.
+- Reports contain relative file paths and algorithm/API markers; SARIF does not include an absolute checkout path. Treat reports as sensitive. Only upload reports after explicit review.
 
 ## Cryptographic guidance
 
@@ -30,4 +30,4 @@ Do not implement custom cryptographic algorithms. Use maintained, standards-base
 
 ## Report and parser safety
 
-New report files are created exclusively with owner-only permissions on POSIX (subject to filesystem semantics). Existing files are not overwritten. AST parsing is bounded and does not execute scanned source. No secret detector is comprehensive; report metadata may remain sensitive.
+New report files are created exclusively with owner-only permissions on POSIX (subject to filesystem semantics). Existing files are not overwritten. AST analysis has input-size and node-count limits and does not execute scanned source. No secret detector is comprehensive; report metadata may remain sensitive.

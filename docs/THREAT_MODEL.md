@@ -11,9 +11,10 @@ It is a discovery aid, not a cryptographic audit, penetration test, compliance a
 - Visible algorithm and API references in supported text source files.
 - Common application configuration and dependency manifest references.
 - Evidence location (file and line) for each pattern match.
-- Local Markdown and JSON report generation.
+- Local Markdown, JSON, SARIF and migration worklist generation.
+- Optional, bounded Python AST analysis for a documented subset of cryptographic API calls.
 
-## Out of scope in version 0.1
+## Out of scope in version 0.3
 
 - Binary analysis and executable reverse engineering.
 - Runtime tracing, network traffic inspection, and TLS handshake analysis.
@@ -41,7 +42,7 @@ PQC algorithm names are inventory markers only. A match does not establish that 
 - Common private-key and certificate-container file types, plus common secrets directories, are skipped by default.
 - Evidence stores matched algorithm markers rather than entire source lines.
 - Default resource bounds are 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. A reached limit marks the scan incomplete.
-- Reports can include source excerpts and should be handled according to the repository's data classification.
+- Reports include algorithm/API markers, line numbers and relative paths. This metadata may be sensitive and should be handled according to the repository's data classification. They do not include an absolute checkout path.
 
 ## Recommended human review
 

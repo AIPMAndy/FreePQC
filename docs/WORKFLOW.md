@@ -13,7 +13,7 @@ For existing applications, first establish the inventory and review owners rathe
 
     python -m freepqc scan . --format json --output pqc.json --fail-on-truncated
 
-Exit codes: 0 completed; 1 operational error; 2 configured priority threshold met; 3 incomplete scan when the incomplete-scan gate is enabled. Per-file size skips now mark the scan incomplete. Normal exclusions are still outside the scope.
+Exit codes: 0 completed; 1 operational error; 2 configured priority threshold met; 3 incomplete scan when the incomplete-scan gate is enabled. Per-file size skips, filesystem read/traversal errors, and AST fallbacks mark the scan incomplete. Normal exclusions are still outside the scope.
 
 Use a reviewed list of exclusions with repeated --exclude arguments. Do not interpret excluded systems as safe.
 
@@ -27,7 +27,7 @@ For GitHub code scanning, review the report locally first, ensure code scanning 
 
 https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/uploading-a-sarif-file-to-github
 
-An upload transmits finding metadata to GitHub. FreePQC does not upload anything automatically. Reports contain file paths and a source-root URI, which may be sensitive. Use an isolated checkout and appropriate access controls. Do not upload confidential reports to public repositories.
+An upload transmits finding metadata to GitHub. FreePQC does not upload anything automatically. Reports contain relative file paths and finding metadata, which may be sensitive. SARIF does not include the absolute local checkout path. Use an isolated checkout and appropriate access controls. Do not upload confidential reports to public repositories.
 
 ## 4. Migrate only after confirming the system
 
