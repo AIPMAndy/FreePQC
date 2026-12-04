@@ -57,3 +57,7 @@ For each high-priority signal, determine:
 Never replace cryptographic algorithms by search-and-replace. Use standards-based, maintained implementations and qualified security review.
 
 See [coverage and limits](COVERAGE.md). Use a stable, isolated checkout. Filesystem metadata checks and link avoidance are not a security sandbox against concurrent adversarial changes.
+
+## Offline baseline comparison
+
+The comparison command accepts only explicitly selected, bounded JSON reports. It does not rescan code or authenticate reports. Trust and review the baseline, verify the project and scan scope, and protect relative path metadata. See [baseline comparison](BASELINE.md).

@@ -53,3 +53,9 @@ https://csrc.nist.gov/pubs/ir/8547/final
     python -m freepqc scan . --python-mode ast --format json --output ast-inventory.json --fail-on-truncated
 
 Use both text and AST reports for complementary inventory. See [AST mode](AST.md). Reports are not uploaded automatically.
+
+## Compare reviewed baselines
+
+    freepqc compare /reports/baseline.json /reports/current.json --fail-on-new high
+
+See [baseline comparison](BASELINE.md). Use identical settings and keep reports outside the scan tree. The gate counts newly observed markers, not vulnerabilities. Incompatible and incomplete reports fail with exit 1.

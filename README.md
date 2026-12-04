@@ -73,6 +73,15 @@ SARIF is intended for code-scanning review, not CVSS vulnerability scoring. See 
 
 AST mode resolves selected known Python cryptographic calls and unambiguous module-level imports, including aliases. It ignores incidental comments and strings, but can miss dynamic calls, wrappers, nested imports, shadowed names and unsupported APIs. Non-Python files continue to use text rules. Text mode remains the default for broad inventory. If parsing fails or AST limits are reached, FreePQC falls back to text, reports the fallback count, and marks the scan incomplete.
 
+### Compare reviewed scans (v0.4)
+
+    freepqc scan /path/to/repository --format json --output baseline.json --fail-on-truncated
+    # After a code change, run with identical settings and keep reports outside the scanned tree.
+    freepqc scan /path/to/repository --format json --output current.json --fail-on-truncated
+    freepqc compare baseline.json current.json --fail-on-new high
+
+The offline comparison counts added, removed and unchanged source markers by rule, relative file, analysis method and matched marker, ignoring line shifts. Incomplete reports, different versions and incompatible settings are rejected. A removed marker is not proof of remediation. See [baseline comparison](docs/BASELINE.md).
+
 ### Example finding
 
     HIGH  PQC-001  Classical public-key cryptography: RSA
@@ -159,6 +168,12 @@ FreePQC 目前是早期的风险盘点和分诊工具，不是正式密码学审
     python -m freepqc scan . --python-mode ast --format json --output pqc-ast.json
 
 AST 模式分析受支持的密码学 API 调用和明确的模块导入别名，减少注释和普通字符串引起的误报。动态调用、封装及其他未支持的语法仍可能漏报，非 Python 文件继续使用文本扫描。解析失败或超限时降级为文本扫描并明确标记扫描不完整。
+
+### 扫描基线对比
+
+    freepqc compare baseline.json current.json --fail-on-new high
+
+使用同一项目、同版本、同扫描设置的两份完整 JSON 报告（报告保存在扫描树外）。比较新增、消失与未变的密码学线索，忽略单纯行号移动，保留重复线索计数；发现新增高优先级线索时可令 CI 返回 2。不完整或不兼容的报告会返回 1，不会误判为零新增。详见 [基线对比](docs/BASELINE.md)。
 
 ### 项目原则
 

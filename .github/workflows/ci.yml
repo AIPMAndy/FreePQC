@@ -43,3 +43,9 @@ jobs:
           grep -q 'migration worklist' /tmp/freepqc-plan.md
       - name: Smoke-test Python AST mode
         run: python -m freepqc scan tests/fixtures/vulnerable.py --python-mode ast --format json --fail-on-truncated
+      - name: Smoke-test offline baseline comparison
+        run: |
+          python -m freepqc scan tests/fixtures --format json --output /tmp/freepqc-baseline.json --fail-on-truncated
+          python -m freepqc scan tests/fixtures --format json --output /tmp/freepqc-current.json --fail-on-truncated
+          python -m freepqc compare /tmp/freepqc-baseline.json /tmp/freepqc-current.json --fail-on-new high > /tmp/freepqc-diff.json
+          python -m json.tool /tmp/freepqc-diff.json > /dev/null

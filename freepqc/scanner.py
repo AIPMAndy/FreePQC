@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 import fnmatch
+import hashlib
+import json
 import os
+import sys
 import stat
 from pathlib import Path
 
@@ -90,6 +93,7 @@ class ScanResult:
     coverage: dict[str, int] = field(default_factory=dict)
     limits: dict[str, int] = field(default_factory=dict)
     incomplete_reasons: tuple[str, ...] = ()
+    scope_fingerprint: str = ""
 
     def to_dict(self) -> dict:
         return {
@@ -107,6 +111,7 @@ class ScanResult:
             "python_ast_fallbacks": self.python_ast_fallbacks,
             "coverage": dict(self.coverage),
             "limits": dict(self.limits),
+            "scope_fingerprint": self.scope_fingerprint,
             "incomplete_reasons": list(self.incomplete_reasons),
             "findings_count": len(self.findings),
             "findings": [finding.to_dict() for finding in self.findings],
@@ -273,6 +278,19 @@ def scan_path(
             raise ValueError(f"{name} must be at least 1")
 
     exclude_patterns = list(excludes or [])
+    # Fingerprint the effective settings without exporting raw exclude patterns.
+    # This is not an identity or authentication token for the repository.
+    scope_settings = {
+        "root_kind": "file" if root_is_file else "directory",
+        "excludes": sorted(set(exclude_patterns)),
+        "limits": limits,
+        "python_mode": python_mode,
+        "platform": os.name,
+        "python_parser": list(sys.version_info[:2]) if python_mode == "ast" else None,
+    }
+    scope_fingerprint = hashlib.sha256(
+        json.dumps(scope_settings, sort_keys=True, ensure_ascii=True).encode("utf-8")
+    ).hexdigest()
     scanned_files = 0
     skipped_files = 0
     bytes_scanned = 0
@@ -430,4 +448,5 @@ def scan_path(
         coverage=coverage,
         limits=limits,
         incomplete_reasons=tuple(sorted(incomplete_reasons)),
+        scope_fingerprint=scope_fingerprint,
     )

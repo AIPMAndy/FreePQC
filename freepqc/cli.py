@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 import sys
 
 from freepqc import __version__
+from freepqc.baseline import compare_reports, load_report
 from freepqc.report import to_json, to_markdown
 from freepqc.sarif import to_sarif
 from freepqc.planning import to_plan
@@ -89,12 +91,31 @@ def build_parser() -> argparse.ArgumentParser:
         default="none",
         help="Exit with code 2 if a finding at this severity or higher is present.",
     )
+    compare = subparsers.add_parser("compare", help="Compare two compatible, reviewed JSON scan reports.")
+    compare.add_argument("previous", type=Path, help="Reviewed baseline JSON report.")
+    compare.add_argument("current", type=Path, help="Current JSON report from the same project.")
+    compare.add_argument("--fail-on-new", choices=("none", "info", "medium", "high"),
+                         default="none", help="Exit 2 on new markers at or above this priority.")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "compare":
+        try:
+            comparison = compare_reports(load_report(args.previous), load_report(args.current))
+            sys.stdout.write(json.dumps(comparison, indent=2, ensure_ascii=True) + "\n")
+        except (OSError, ValueError) as exc:
+            print(f"FreePQC compare error: {exc}", file=sys.stderr)
+            return 1
+        if args.fail_on_new != "none":
+            threshold = SEVERITY_ORDER[args.fail_on_new]
+            if any(item["added"] and SEVERITY_ORDER[item["severity"]] >= threshold
+                   for item in comparison["changes"]):
+                return 2
+        return 0
 
     if args.command != "scan":
         parser.error("Unknown command.")

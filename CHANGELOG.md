@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — Offline baseline comparison
+
+- Add a local JSON-report comparison command with a reviewed-baseline CI gate.
+- Compare marker counts independently of source line shifts; retain multiplicity and distinguish additions from removals.
+- Reject incomplete, mismatched-version, mismatched-scope and malformed reports; bound input size and do not repeat raw evidence.
+- Fingerprint effective scan settings without exporting raw exclusion patterns. Scope compatibility is not provenance or authentication.
+
 ## 0.3.1 — Auditable scan scope and bounded traversal
 
 - Bound directory enumeration independently of candidate files; report configured limits and observed scope counts in every format.

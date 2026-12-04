@@ -26,7 +26,8 @@ This roadmap is a working plan, not a promise of delivery dates.
 - Add rule documentation with positive and negative examples.
 - [x] Export SARIF 2.1.0 for optional GitHub Code Scanning review.
 - [x] Expand API markers and harden resource bounds and private-key handling.
-- Add baseline and ignore-file support.
+- [x] Add offline comparison of compatible reviewed JSON baselines and an optional new-marker CI gate.
+- Add reviewed ignore-file support and richer provenance tracking.
 - Add machine-readable dependency inventory.
 
 ## v0.3 — Migration planning

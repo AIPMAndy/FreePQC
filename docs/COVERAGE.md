@@ -70,3 +70,5 @@ and matched markers; review them before sharing.
 中文：覆盖统计只计算已经观察到的条目，不能作为全仓库扫描覆盖率百分比。
 超限、读取异常、文件变化或 AST 降级会明确标记不完整。排除目录不遍历其子文件。
 请在隔离、稳定的代码副本中以最小权限执行扫描。
+
+JSON includes a scope_fingerprint for offline baseline comparison. It hashes scan settings, not repository contents; it does not authenticate provenance or establish identical file coverage. See [baseline comparison](BASELINE.md).
