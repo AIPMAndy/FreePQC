@@ -45,6 +45,12 @@
 cd FreePQC
 python -m freepqc scan . --format markdown --output pqc-readiness.md</pre>
       </section>
+      <section id="baseline">
+        <h2>Review changes against a baseline.</h2>
+        <p class="muted">Compare two reviewed JSON reports from the same project, FreePQC version and scan settings. The local comparison ignores line shifts, reports added and removed markers, and shows changes in observed coverage counts.</p>
+        <pre>python -m freepqc compare baseline.json current.json --fail-on-new high</pre>
+        <p class="muted">An incomplete or incompatible report is rejected. A disappeared marker does not prove remediation. <a href="https://github.com/AIPMAndy/FreePQC/blob/main/docs/BASELINE.md">Read the baseline workflow</a>.</p>
+      </section>
       <section id="scope">
         <h2>What it looks for</h2>
         <p><span class="pill">RSA</span><span class="pill">Finite-field DH</span><span class="pill">ECDH / ECC</span><span class="pill">Classical signatures</span><span class="pill">MD5 / SHA-1</span><span class="pill">PQC markers</span><span class="pill">Symmetric / hash</span><span class="pill">TLS references</span><span class="pill">Crypto libraries</span></p>

@@ -12,7 +12,7 @@ import stat
 from freepqc import __version__
 from freepqc.rules import RULES
 from freepqc.scanner import (
-    SENSITIVE_DIRECTORIES, _identity, _is_linklike, _is_sensitive,
+    COVERAGE_KEYS, SENSITIVE_DIRECTORIES, _identity, _is_linklike, _is_sensitive,
 )
 
 MAX_REPORT_BYTES = 32_000_000
@@ -80,6 +80,18 @@ def _validate(report: dict) -> Counter:
     signature = report.get("scope_fingerprint")
     if not isinstance(signature, str) or not re.fullmatch(r"[0-9a-f]{64}", signature):
         raise ValueError("Report has no supported scope fingerprint; re-scan both.")
+    coverage = report.get("coverage")
+    if (not isinstance(coverage, dict) or set(coverage) != set(COVERAGE_KEYS)
+            or any(type(value) is not int or value < 0 for value in coverage.values())):
+        raise ValueError("Invalid coverage metadata.")
+    for field in ("scanned_files", "skipped_files", "python_ast_fallbacks"):
+        if type(report.get(field)) is not int or report[field] < 0:
+            raise ValueError("Invalid coverage metadata.")
+    if (coverage["candidate_files"] != report["scanned_files"] + report["skipped_files"]
+            or any(coverage[field] for field in ("read_errors", "traversal_errors",
+                   "changed_files", "oversized_files", "byte_budget_files"))
+            or report["python_ast_fallbacks"]):
+        raise ValueError("Inconsistent or incomplete coverage metadata.")
     findings = report.get("findings")
     if (not isinstance(findings, list) or len(findings) > MAX_REPORT_FINDINGS
             or type(report.get("findings_count")) is not int
@@ -143,12 +155,17 @@ def compare_reports(previous: dict, current: dict) -> dict:
         "removed": sum(removed.values()),
         "unchanged": sum(unchanged.values()),
         "changes": changes,
+        "coverage_delta": {
+            field: current["coverage"][field] - previous["coverage"][field]
+            for field in COVERAGE_KEYS
+        },
         "limitations": [
             "Source-signal comparison only; not a vulnerability or migration audit.",
             "Use reviewed reports from the same project; scope matching does not authenticate provenance.",
             "Line shifts are ignored; identical markers are counted, not individually tracked.",
             "Renames, exclusions, skipped inputs and marker changes can appear as additions/removals.",
             "A removed marker does not prove remediation; zero additions does not prove safety.",
+            "Coverage deltas describe observed counts only; review changes in skipped or excluded input.",
             "Reports and comparison results contain sensitive relative path metadata.",
         ],
     }

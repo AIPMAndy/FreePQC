@@ -157,3 +157,26 @@ def test_missing_fingerprint_and_finding_count_refused(tmp_path):
         invalid[field] = value
         with pytest.raises(ValueError):
             baseline.compare_reports(valid, invalid)
+
+
+def test_coverage_change_visible_when_file_is_now_out_of_scope(tmp_path):
+    source = tmp_path / "app.py"
+    source.write_text("RS256", encoding="utf-8")
+    old = scan(tmp_path)
+    source.write_bytes(b"\x00")
+    diff = baseline.compare_reports(old, scan(tmp_path))
+    assert diff["removed"] == 1
+    assert diff["coverage_delta"]["binary_files"] == 1
+    assert diff["coverage_delta"]["candidate_files"] == 0
+
+
+@pytest.mark.parametrize("field,value", [
+    ("read_errors", 1), ("traversal_errors", 1), ("candidate_files", 5),
+    ("binary_files", -1), ("excluded_files", True),
+])
+def test_inconsistent_coverage_is_rejected(tmp_path, field, value):
+    valid = scan(tmp_path)
+    invalid = copy.deepcopy(valid)
+    invalid["coverage"][field] = value
+    with pytest.raises(ValueError, match="coverage metadata"):
+        baseline.compare_reports(valid, invalid)

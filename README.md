@@ -80,7 +80,7 @@ AST mode resolves selected known Python cryptographic calls and unambiguous modu
     freepqc scan /path/to/repository --format json --output current.json --fail-on-truncated
     freepqc compare baseline.json current.json --fail-on-new high
 
-The offline comparison counts added, removed and unchanged source markers by rule, relative file, analysis method and matched marker, ignoring line shifts. Incomplete reports, different versions and incompatible settings are rejected. A removed marker is not proof of remediation. See [baseline comparison](docs/BASELINE.md).
+The offline comparison counts added, removed and unchanged source markers by rule, relative file, analysis method and matched marker, ignoring line shifts. Incomplete reports, different versions and incompatible settings are rejected. Coverage deltas highlight changes in observed skip/exclusion counts. A removed marker is not proof of remediation. See [baseline comparison](docs/BASELINE.md).
 
 ### Example finding
 

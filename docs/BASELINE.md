@@ -14,7 +14,9 @@ method, exact matched marker). Line numbers are not identity; adding identical
 markers increases the count. A change of marker, analysis method or file name
 can appear as both an addition and a removal. Results are grouped by rule, file,
 and analysis method, and omit raw markers. Consult the original current report
-for line numbers. Do not treat disappearance as verified remediation.
+for line numbers. Coverage deltas show changes in observed scope and skip counts;
+review these before interpreting disappeared markers. Contradictory coverage
+metadata is rejected. Do not treat disappearance as verified remediation.
 
 Inputs must use the current tool version and report schema, be complete within
 their configured scope, and have the same scope fingerprint. The fingerprint
@@ -30,7 +32,8 @@ names/directories and embedded PEM key markers are refused. Input is bounded to
 32 MB and 50,000 findings per report; malformed fields, duplicate JSON keys and
 ambiguous paths are rejected. Reports are not executed. Filesystem checks do not
 provide a sandbox against concurrent modification. Relative paths can still
-contain sensitive information. Review before sharing.
+contain sensitive information. Review before sharing. The comparison writes JSON to stdout; use a restricted
+output directory and secure permissions if redirecting it to a file.
 
 Exit 0: comparison succeeded, no configured new-marker gate was triggered.
 Exit 1: unreadable, invalid, incomplete, or incompatible report.
