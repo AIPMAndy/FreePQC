@@ -34,8 +34,9 @@ This roadmap is a working plan, not a promise of delivery dates.
 
 - [x] Generate an evidence-linked initial migration worklist.
 - Add verified runtime and protocol inventory.
-- Track data confidentiality lifetime and migration priority.
-- Add inventory export for engineering and security teams.
+- Add validated business-context inputs and scenario-based migration prioritization; the export currently provides null placeholders only.
+- [x] Export machine-readable source-marker review groups with stable IDs, scope metadata and unfilled business-context fields.
+- Add reviewed inventory import/reconciliation and verified asset records.
 - Add validated-library and vendor-support reference catalogue.
 - Add hybrid migration readiness questions without claiming automatic compliance.
 

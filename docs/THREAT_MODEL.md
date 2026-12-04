@@ -11,10 +11,10 @@ It is a discovery aid, not a cryptographic audit, penetration test, compliance a
 - Visible algorithm and API references in supported text source files.
 - Common application configuration and dependency manifest references.
 - Evidence location (file and line) for each pattern match.
-- Local Markdown, JSON, SARIF and migration worklist generation.
+- Local Markdown, JSON, SARIF, migration worklist and unverified source-marker review inventory generation.
 - Optional, bounded Python AST analysis for a documented subset of cryptographic API calls.
 
-## Out of scope in version 0.3
+## Out of scope in version 0.5
 
 - Binary analysis and executable reverse engineering.
 - Runtime tracing, network traffic inspection, and TLS handshake analysis.
@@ -61,3 +61,7 @@ See [coverage and limits](COVERAGE.md). Use a stable, isolated checkout. Filesys
 ## Offline baseline comparison
 
 The comparison command accepts only explicitly selected, bounded JSON reports. It does not rescan code or authenticate reports. Trust and review the baseline, verify the project and scan scope, and protect relative path metadata. See [baseline comparison](BASELINE.md).
+
+## Report location safety
+
+Candidate files with unrepresentable relative paths are skipped before reading and cause an incomplete scan. The review inventory groups unverified source markers, omits raw matched evidence and leaves business-context fields null. It does not verify assets, project identity, deployment or migration priority. See [inventory](INVENTORY.md).

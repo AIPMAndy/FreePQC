@@ -9,7 +9,7 @@ import json
 import os
 import sys
 import stat
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from freepqc import __version__
 from freepqc.rules import COMPILED_RULES, RULES
@@ -29,7 +29,7 @@ COVERAGE_KEYS = (
     "ignored_directories", "sensitive_directories", "symlink_entries",
     "unsupported_files", "sensitive_files", "non_regular_files", "oversized_files",
     "binary_files", "embedded_private_key_files", "changed_files", "read_errors",
-    "traversal_errors", "byte_budget_files",
+    "traversal_errors", "byte_budget_files", "unrepresentable_paths",
 )
 
 SENSITIVE_SUFFIXES = {
@@ -123,9 +123,20 @@ class ScanResult:
                 "cryptography may not be detected.",
                 "Coverage counts describe observed entries, not an estimate of all repository contents.",
                 "Pruned directory descendants are not enumerated; exclusions and unsupported input are out of scope.",
-                "Configured limits, file-system errors, file changes or AST fallbacks may make a scan incomplete.",
+                "Configured limits, file-system errors, file changes, unrepresentable paths or AST fallbacks may make a scan incomplete.",
             ],
         }
+
+
+def _portable_report_path(path: str) -> bool:
+    """Use only unambiguous, printable relative POSIX paths in report locations."""
+    return bool(path) and not (
+        any(part in {"", ".", ".."} for part in path.split("/"))
+        or PurePosixPath(path).is_absolute()
+        or PureWindowsPath(path).drive
+        or "\\" in path
+        or any(not char.isprintable() for char in path)
+    )
 
 
 def _is_sensitive(path: Path) -> bool:
@@ -320,6 +331,13 @@ def scan_path(
         if _is_sensitive(path):
             skip("sensitive_files")
             continue
+        relative_path = path.relative_to(root.parent if root_is_file else root).as_posix()
+        if not _portable_report_path(relative_path):
+            # A POSIX filename can contain invalid UTF-8, control characters,
+            # or Windows path separators. Never silently produce an unusable
+            # SARIF location or write unsafe path text into another report.
+            skip("unrepresentable_paths", "unrepresentable_path")
+            continue
         try:
             before = path.lstat()
             if _is_linklike(before):
@@ -367,7 +385,6 @@ def scan_path(
 
         scanned_files += 1
         bytes_scanned += len(raw)
-        relative_path = path.relative_to(root.parent if root_is_file else root).as_posix()
 
         if python_mode == "ast" and path.suffix.lower() == ".py":
             signals = analyze_python(content)
@@ -435,7 +452,7 @@ def scan_path(
     )
     return ScanResult(
         # Keep reports portable and avoid leaking a developer workstation path.
-        root=root.name,
+        root=root.name if _portable_report_path(root.name) else "[nonportable scan root]",
         scanned_files=scanned_files,
         skipped_files=skipped_files,
         bytes_scanned=bytes_scanned,

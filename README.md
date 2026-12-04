@@ -22,7 +22,7 @@ FreePQC helps engineering teams answer a practical first question:
 - Flags visible use of RSA, finite-field Diffie–Hellman, elliptic-curve key exchange, and classical public-key signatures for migration review.
 - Separately identifies legacy MD5/SHA-1 references, TLS configuration references, cryptographic libraries, and standardised PQC algorithm markers.
 - Reports file, line, matched evidence, confidence, risk context, and suggested next steps.
-- Exports Markdown, JSON, SARIF 2.1.0, or an evidence-linked migration worklist.
+- Exports Markdown, JSON, SARIF 2.1.0, evidence-linked migration worklists, or machine-readable review inventories.
 - Runs without an API key, AI model, network connection, or third-party runtime dependency.
 
 ### What it does not do
@@ -82,6 +82,12 @@ AST mode resolves selected known Python cryptographic calls and unambiguous modu
 
 The offline comparison counts added, removed and unchanged source markers by rule, relative file, analysis method and matched marker, ignoring line shifts. Incomplete reports, different versions and incompatible settings are rejected. Coverage deltas highlight changes in observed skip/exclusion counts. A removed marker is not proof of remediation. See [baseline comparison](docs/BASELINE.md).
 
+### Export a machine-readable migration review inventory (v0.5)
+
+    freepqc scan /path/to/repository --format inventory --output review-inventory.json --fail-on-truncated
+
+Group source markers by rule and relative file, retaining line, analysis method, confidence and count. Each group has a deterministic ID, a review track, and explicitly unverified status. Owner, actual deployment, protocol, business criticality, confidentiality/signature lifetime, migration lead time and other review fields start as null. Raw matched evidence is omitted. This is an engineering review template, not a verified asset inventory or business-risk ranking. See [inventory contract and workflow](docs/INVENTORY.md). Keep the output outside the scanned tree.
+
 ### Example finding
 
     HIGH  PQC-001  Classical public-key cryptography: RSA
@@ -133,7 +139,7 @@ FreePQC 是一个开源、本地运行的后量子密码学准备度扫描工具
 - 识别 RSA、有限域 Diffie–Hellman、椭圆曲线密钥交换和传统公钥签名相关线索。
 - 单独标记 MD5/SHA-1、TLS 配置、密码学库、对称密码 / 哈希和 PQC 算法名称。
 - 输出文件路径、行号、匹配到的算法标记、风险背景和建议，不复制整行源代码。
-- 支持 Markdown、JSON、SARIF 2.1.0 和迁移任务清单。
+- 支持 Markdown、JSON、SARIF 2.1.0、迁移任务清单和机器可读评审清单。
 - 无需 API Key、无需调用大模型、无需联网，也没有第三方运行时依赖。
 
 ### 重要边界
@@ -174,6 +180,12 @@ AST 模式分析受支持的密码学 API 调用和明确的模块导入别名�
     freepqc compare baseline.json current.json --fail-on-new high
 
 使用同一项目、同版本、同扫描设置的两份完整 JSON 报告（报告保存在扫描树外）。比较新增、消失与未变的密码学线索，忽略单纯行号移动，保留重复线索计数；发现新增高优先级线索时可令 CI 返回 2。不完整或不兼容的报告会返回 1，不会误判为零新增。详见 [基线对比](docs/BASELINE.md)。
+
+### 机器可读迁移评审清单
+
+    freepqc scan /path/to/repository --format inventory --output review-inventory.json --fail-on-truncated
+
+按规则与相对文件分组，保留行号、分析方法、置信度和次数；每组拥有稳定 ID、评审类型和待核验状态。系统负责人、实际部署、协议、业务关键性、数据保密期、签名信任期及迁移耗时等字段均为 null，由工程团队核实填写。清单不包含原始匹配文本，不是已验证的资产清单，也不自动推断业务迁移优先级。详见 [清单结构与工作流](docs/INVENTORY.md)。
 
 ### 项目原则
 

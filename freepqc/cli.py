@@ -13,6 +13,7 @@ from freepqc.baseline import compare_reports, load_report
 from freepqc.report import to_json, to_markdown
 from freepqc.sarif import to_sarif
 from freepqc.planning import to_plan
+from freepqc.inventory import to_inventory
 from freepqc.scanner import DEFAULT_MAX_ENTRIES, scan_path
 
 
@@ -31,7 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("path", nargs="?", default=".", help="File or directory to scan.")
     scan.add_argument(
         "--format",
-        choices=("markdown", "json", "sarif", "plan"),
+        choices=("markdown", "json", "sarif", "plan", "inventory"),
         default="markdown",
         help="Report format (default: markdown).",
     )
@@ -83,7 +84,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument(
         "--fail-on-truncated",
         action="store_true",
-        help="Exit with code 3 if the scan is incomplete due to limits, errors, changes or AST fallback.",
+        help="Exit with code 3 if the scan is incomplete due to limits, errors, changes, unrepresentable paths or AST fallback.",
     )
     scan.add_argument(
         "--fail-on",
@@ -131,7 +132,8 @@ def main(argv: list[str] | None = None) -> int:
             max_findings=args.max_findings,
             python_mode=args.python_mode,
         )
-        render = {"markdown": to_markdown, "json": to_json, "sarif": to_sarif, "plan": to_plan}
+        render = {"markdown": to_markdown, "json": to_json, "sarif": to_sarif,
+                  "plan": to_plan, "inventory": to_inventory}
         report = render[args.format](result)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -59,3 +59,9 @@ Use both text and AST reports for complementary inventory. See [AST mode](AST.md
     freepqc compare /reports/baseline.json /reports/current.json --fail-on-new high
 
 See [baseline comparison](BASELINE.md). Use identical settings and keep reports outside the scan tree. The gate counts newly observed markers, not vulnerabilities. Incompatible and incomplete reports fail with exit 1.
+
+## Machine-readable review inventory
+
+    freepqc scan /path/to/repository --format inventory --output review-inventory.json --fail-on-truncated
+
+Use this as a source-marker review template for local engineering tools. Review fields are initially null; the scanner does not infer ownership, deployed assets, business impact, or migration urgency. See [inventory contract](INVENTORY.md).

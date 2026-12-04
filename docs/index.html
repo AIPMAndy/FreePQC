@@ -51,6 +51,11 @@ python -m freepqc scan . --format markdown --output pqc-readiness.md</pre>
         <pre>python -m freepqc compare baseline.json current.json --fail-on-new high</pre>
         <p class="muted">An incomplete or incompatible report is rejected. A disappeared marker does not prove remediation. <a href="https://github.com/AIPMAndy/FreePQC/blob/main/docs/BASELINE.md">Read the baseline workflow</a>.</p>
       </section>
+      <section id="inventory">
+        <h2>Turn source markers into a review worklist.</h2>
+        <pre>python -m freepqc scan /path/to/repository --format inventory --output review-inventory.json --fail-on-truncated</pre>
+        <p class="muted">Export stable rule/file groups with evidence locations and unverified review status. Ownership, deployment, data lifetime, migration lead time and business priority remain unknown until reviewed. Not a verified asset inventory. <a href="INVENTORY.md">Read the inventory contract</a>.</p>
+      </section>
       <section id="scope">
         <h2>What it looks for</h2>
         <p><span class="pill">RSA</span><span class="pill">Finite-field DH</span><span class="pill">ECDH / ECC</span><span class="pill">Classical signatures</span><span class="pill">MD5 / SHA-1</span><span class="pill">PQC markers</span><span class="pill">Symmetric / hash</span><span class="pill">TLS references</span><span class="pill">Crypto libraries</span></p>

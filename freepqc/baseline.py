@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 import json
 import os
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path
 import re
 import stat
 
@@ -13,6 +13,7 @@ from freepqc import __version__
 from freepqc.rules import RULES
 from freepqc.scanner import (
     COVERAGE_KEYS, SENSITIVE_DIRECTORIES, _identity, _is_linklike, _is_sensitive,
+    _portable_report_path,
 )
 
 MAX_REPORT_BYTES = 32_000_000
@@ -89,7 +90,7 @@ def _validate(report: dict) -> Counter:
             raise ValueError("Invalid coverage metadata.")
     if (coverage["candidate_files"] != report["scanned_files"] + report["skipped_files"]
             or any(coverage[field] for field in ("read_errors", "traversal_errors",
-                   "changed_files", "oversized_files", "byte_budget_files"))
+                   "changed_files", "oversized_files", "byte_budget_files", "unrepresentable_paths"))
             or report["python_ast_fallbacks"]):
         raise ValueError("Inconsistent or incomplete coverage metadata.")
     findings = report.get("findings")
@@ -115,9 +116,7 @@ def _validate(report: dict) -> Counter:
             raise ValueError("Invalid finding metadata.")
         # Reports contain relative POSIX paths; reject ambiguous/unsafe input
         # instead of interpreting it as a path or echoing arbitrary input.
-        if (not path or any(part in {"", ".", ".."} for part in path.split("/"))
-                or PurePosixPath(path).is_absolute() or PureWindowsPath(path).drive
-                or "\\" in path or any(not char.isprintable() for char in path)):
+        if not _portable_report_path(path):
             raise ValueError("Invalid finding path.")
         counts[(rule_id, path, method, marker)] += 1
     return counts

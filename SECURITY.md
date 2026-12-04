@@ -35,3 +35,5 @@ New report files are created exclusively with owner-only permissions on POSIX (s
 Explicit targets inside known sensitive directories are refused. Coverage summaries omit excluded paths and raw exception messages. See [coverage and limits](docs/COVERAGE.md); scan only an isolated, stable checkout with least privilege. Metadata checks are not a sandbox against concurrently malicious filesystem mutation.
 
 Use only trusted, reviewed JSON reports for offline baseline comparison. The scope fingerprint is not authentication; input size, metadata and path checks do not establish provenance. See [baseline comparison](docs/BASELINE.md).
+
+Unrepresentable relative candidate paths are skipped before reading and reported as incomplete without echoing the skipped name. The inventory export omits raw evidence but still includes relative paths and rule metadata; keep it local and treat it as sensitive. It is not a verified deployment or business-risk inventory.

@@ -49,3 +49,7 @@ jobs:
           python -m freepqc scan tests/fixtures --format json --output /tmp/freepqc-current.json --fail-on-truncated
           python -m freepqc compare /tmp/freepqc-baseline.json /tmp/freepqc-current.json --fail-on-new high > /tmp/freepqc-diff.json
           python -m json.tool /tmp/freepqc-diff.json > /dev/null
+      - name: Smoke-test machine-readable review inventory
+        run: |
+          python -m freepqc scan tests/fixtures --format inventory --output /tmp/freepqc-inventory.json --fail-on-truncated
+          python -c 'import json; p=json.load(open("/tmp/freepqc-inventory.json")); assert p["group_count"] == len(p["groups"]) and p["marker_count"] == sum(g["marker_count"] for g in p["groups"]); assert all(g["review_status"] == "unverified" for g in p["groups"])'

@@ -18,7 +18,7 @@ a fixed total process-memory ceiling.
 
 JSON adds coverage, limits, and incomplete_reasons to the existing schema 1.0
 fields. SARIF exposes equivalent metadata in run.properties (coverage, limits,
-incompleteReasons). Markdown and plan include the same coverage counts and limits.
+incompleteReasons). Markdown and plan include the same coverage counts and limits. Inventory includes them in scan_scope.
 
 - entries_seen: number of observed directory entries, or one explicit file.
   The scan root directory itself is not counted. A lookahead beyond the budget
@@ -36,6 +36,7 @@ incompleteReasons). Markdown and plan include the same coverage counts and limit
   intentionally skipped candidates. Binary detection is a NUL-byte heuristic.
 - oversized_files, byte_budget_files, changed_files, read_errors: candidates
   not processed because of limits, file identity/metadata changes or read errors.
+- unrepresentable_paths: skipped candidates whose relative locations cannot be safely represented across reports (nonprintable characters, ambiguous separators or drive syntax). Their contents are not opened.
 - traversal_errors: directory enumeration/classification failures; this counts
   errors, not a known number of missing files.
 
@@ -47,7 +48,7 @@ skipped_files count covers candidates only, not every excluded directory entry.
 ## Incomplete reasons
 
 - entry_limit, file_limit, per_file_byte_limit, total_byte_limit, finding_limit
-- traversal_error, read_error, file_changed
+- traversal_error, read_error, file_changed, unrepresentable_path
 - python_ast_fallback (the requested syntax analysis could not be completed)
 
 Any of these makes truncated true; --fail-on-truncated returns exit code 3.

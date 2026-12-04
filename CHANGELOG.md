@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 — Machine-readable migration review inventory
+
+- Add a local JSON review template with stable rule/file groups, line-level evidence locations, analysis method, confidence, and explicit unverified status.
+- Leave deployment, owner, business context, confidentiality/signature lifetime, migration lead time and priority fields null; omit raw matched evidence.
+- Preserve incomplete scan and coverage metadata, and support existing CLI gates and exclusive output.
+- Skip unrepresentable candidate paths before reading, mark the scan incomplete, and reject such reports in baseline comparison. Avoid unsafe root labels.
+- Add structured inventory, privacy, Unicode and hostile-filename regression tests.
+
 ## 0.4.0 — Offline baseline comparison
 
 - Add a local JSON-report comparison command with a reviewed-baseline CI gate.
