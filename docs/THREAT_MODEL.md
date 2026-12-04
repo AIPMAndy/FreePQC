@@ -11,9 +11,10 @@ It is a discovery aid, not a cryptographic audit, penetration test, compliance a
 - Visible algorithm and API references in supported text source files.
 - Common application configuration and dependency manifest references.
 - Evidence location (file and line) for each pattern match.
-- Local Markdown and JSON report generation.
+- Local Markdown, JSON, SARIF, migration worklist and unverified source-marker review inventory generation.
+- Optional, bounded Python AST analysis for a documented subset of cryptographic API calls.
 
-## Out of scope in version 0.1
+## Out of scope in version 0.5
 
 - Binary analysis and executable reverse engineering.
 - Runtime tracing, network traffic inspection, and TLS handshake analysis.
@@ -40,8 +41,8 @@ PQC algorithm names are inventory markers only. A match does not establish that 
 - Source contents are not uploaded.
 - Common private-key and certificate-container file types, plus common secrets directories, are skipped by default.
 - Evidence stores matched algorithm markers rather than entire source lines.
-- Default resource bounds are 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. A reached limit marks the scan incomplete.
-- Reports can include source excerpts and should be handled according to the repository's data classification.
+- Default resource bounds are 100,000 observed directory entries, 2,000 candidate files, 1 MB per file, 32 MB total input, and 5,000 findings. A reached limit marks the scan incomplete.
+- Reports include algorithm/API markers, line numbers and relative paths. This metadata may be sensitive and should be handled according to the repository's data classification. They do not include an absolute checkout path.
 
 ## Recommended human review
 
@@ -54,3 +55,13 @@ For each high-priority signal, determine:
 6. What are the interoperability, performance, operational, and rollback requirements?
 
 Never replace cryptographic algorithms by search-and-replace. Use standards-based, maintained implementations and qualified security review.
+
+See [coverage and limits](COVERAGE.md). Use a stable, isolated checkout. Filesystem metadata checks and link avoidance are not a security sandbox against concurrent adversarial changes.
+
+## Offline baseline comparison
+
+The comparison command accepts only explicitly selected, bounded JSON reports. It does not rescan code or authenticate reports. Trust and review the baseline, verify the project and scan scope, and protect relative path metadata. See [baseline comparison](BASELINE.md).
+
+## Report location safety
+
+Candidate files with unrepresentable relative paths are skipped before reading and cause an incomplete scan. The review inventory groups unverified source markers, omits raw matched evidence and leaves business-context fields null. It does not verify assets, project identity, deployment or migration priority. See [inventory](INVENTORY.md).

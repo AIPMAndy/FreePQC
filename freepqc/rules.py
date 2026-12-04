@@ -25,10 +25,13 @@ RULES = (
         rule_id="PQC-001",
         title="RSA usage",
         pattern=(
-            r"\brsaEncryption\b|\bssh-rsa\b|\bRSA_(?:PUBLIC|PRIVATE|PSS|OAEP)\b|"
+            r"\brsaEncryption\b|\bRSA_(?:PUBLIC|PRIVATE|PSS|OAEP)\b|"
             r"\bRSAKeyPair\b|\brsa\.(?:generate_private_key|new|GenerateKey|Sign|Verify)\b|"
             r"(?<=import )rsa\b|(?<=, )rsa\b|"
-            r"\bKeyPairGenerator\.getInstance\([^)]*RSA[^)]*\)|\bcrypto/rsa\b"
+            r"\bcrypto/rsa\b|"
+            r"""KeyPairGenerator\s*\.\s*getInstance\s*\(\s*["'](?P<marker>RSA)["']|"""
+            r"""generateKeyPairSync\s*\(\s*["'](?P<marker2>rsa(?:-pss)?)["']|"""
+            r"""generateKeyPair\s*\(\s*["'](?P<marker3>rsa(?:-pss)?)["']"""
         ),
         severity="high",
         category="Classical public-key cryptography",
@@ -51,7 +54,8 @@ RULES = (
         title="Finite-field Diffie-Hellman usage",
         pattern=(
             r"\bDiffie[- ]Hellman\b|\bDHParameterSpec\b|\bDH_(?:PUBLIC|PRIVATE)_KEY\b|"
-            r"\bKeyAgreement\.getInstance\([^)]*DH[^)]*\)|\bcrypto/dh\b|"
+            r"""KeyAgreement\s*\.\s*getInstance\s*\(\s*["'](?P<marker>DH)["']|"""
+            r"\bcrypto/dh\b|\bdiffie-hellman-group(?:14|16|18)-sha(?:1|256|512)\b|"
             r"\bdh\.generate_parameters\b"
         ),
         severity="high",
@@ -71,21 +75,21 @@ RULES = (
     ),
     Rule(
         rule_id="PQC-003",
-        title="Elliptic-curve key exchange usage",
+        title="Elliptic-curve key material or key exchange marker",
         pattern=(
             r"\b(?:ECDH|X25519|X448|Curve25519|secp(?:256k1|256r1|384r1|521r1)|"
             r"prime256v1|P-256|P-384|P-521)\b|"
             r"\belliptic\.P(?:256|384|521)\b|"
-            r"\bKeyAgreement\.getInstance\([^)]*ECDH[^)]*\)|"
+            r"\bcrypto/ecdh\b|\becdh-sha2-nistp(?:256|384|521)\b|\bcurve25519-sha256\b|"
             r"\bec\.generate_private_key\b"
         ),
         severity="high",
-        category="Classical key establishment",
-        algorithm="Elliptic-curve DH / ECDH",
+        category="Classical elliptic-curve cryptography",
+        algorithm="ECC / ECDH / ECDSA (actual use requires review)",
         confidence="high",
         message=(
-            "Common elliptic-curve key-establishment schemes rely on discrete "
-            "logarithms over elliptic curves and are in scope for Shor's algorithm."
+            "Elliptic-curve public-key schemes, including key establishment and signatures, "
+            "rely on discrete logarithms over elliptic curves and are in scope for Shor's algorithm."
         ),
         recommendation=(
             "Map the affected protocols and curve choices. Evaluate standardised "
@@ -99,7 +103,8 @@ RULES = (
         pattern=(
             r"\b(?:ECDSA|Ed25519|Ed448|EdDSA|ssh-ed25519|ES256|ES384|ES512)\b|"
             r"\bDSA_(?:PUBLIC|PRIVATE)_KEY\b|"
-            r"\bSignature\.getInstance\([^)]*(?:RSA|ECDSA|DSA)[^)]*\)|"
+            r"\b(?:SHA(?:1|224|256|384|512)with(?:ECDSA|DSA))\b|"
+            r"\bcrypto/(?:ecdsa|ed25519|dsa)\b|"
             r"\b(?:ecdsa|ed25519)\.(?:SigningKey|VerifyingKey|PrivateKey|PublicKey)\b"
         ),
         severity="high",
@@ -119,10 +124,34 @@ RULES = (
         ),
     ),
     Rule(
+        rule_id="PQC-006",
+        title="RSA digital signature usage",
+        pattern=(
+            r"\b(?:SHA(?:1|224|256|384|512)withRSA|RSASSA-PSS|RS(?:256|384|512)|PS(?:256|384|512)|ssh-rsa)\b|"
+            r"\bcrypto/(?:rsa|rsa-pss)\b"
+        ),
+        severity="high",
+        category="Classical digital signatures",
+        algorithm="RSA signatures",
+        confidence="high",
+        message=(
+            "RSA digital signatures rely on integer factorisation and could be "
+            "undermined by a sufficiently capable fault-tolerant quantum computer "
+            "running Shor's algorithm."
+        ),
+        recommendation=(
+            "Identify signing and verification paths, certificate chains, identity "
+            "systems, and software-update trust roots. Evaluate ML-DSA (FIPS 204) "
+            "or SLH-DSA (FIPS 205) with protocol, interoperability, key-lifecycle, "
+            "and rollback testing."
+        ),
+    ),
+    Rule(
         rule_id="PQC-005",
         title="Post-quantum algorithm marker",
         pattern=(
             r"\bML[-_]?KEM\b|\bKyber(?:-?\d+)?\b|\bML[-_]?DSA\b|"
+            r"\bX25519MLKEM768\b|\bSecP256r1MLKEM768\b|"
             r"\bDilithium(?:-?\d+)?\b|\bSLH[-_]?DSA\b|SPHINCS\+"
         ),
         severity="info",
@@ -145,7 +174,7 @@ RULES = (
         title="Legacy MD5 / SHA-1 hash marker",
         pattern=(
             r"\bMD5\b|\bSHA-?1\b|\bhashlib\.(?:md5|sha1)\b|"
-            r"\bMessageDigest\.getInstance\([^)]*(?:MD5|SHA-?1)[^)]*\)"
+            r"\bcrypto/(?:md5|sha1)\b"
         ),
         severity="medium",
         category="Legacy cryptography (not a PQC finding)",

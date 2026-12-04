@@ -36,7 +36,7 @@
       <div class="grid">
         <article class="card"><h3>Local by default</h3><p>Scan source code on your machine. No API key, cloud upload, or network call is required.</p></article>
         <article class="card"><h3>Evidence, not guesswork</h3><p>Every finding points to a file, line, matched text, confidence level, and suggested next step.</p></article>
-        <article class="card"><h3>Built for engineering</h3><p>Export Markdown or JSON, set CI thresholds, and make migration work visible to your team.</p></article>
+        <article class="card"><h3>Built for engineering</h3><p>Export Markdown, JSON, SARIF or migration worklists. Review observed scan scope, exclusions and incomplete reasons before making migration decisions.</p></article>
       </div>
       <section id="how">
         <h2>Start with one command.</h2>
@@ -44,6 +44,17 @@
         <pre>git clone https://github.com/AIPMAndy/FreePQC.git
 cd FreePQC
 python -m freepqc scan . --format markdown --output pqc-readiness.md</pre>
+      </section>
+      <section id="baseline">
+        <h2>Review changes against a baseline.</h2>
+        <p class="muted">Compare two reviewed JSON reports from the same project, FreePQC version and scan settings. The local comparison ignores line shifts, reports added and removed markers, and shows changes in observed coverage counts.</p>
+        <pre>python -m freepqc compare baseline.json current.json --fail-on-new high</pre>
+        <p class="muted">An incomplete or incompatible report is rejected. A disappeared marker does not prove remediation. <a href="https://github.com/AIPMAndy/FreePQC/blob/main/docs/BASELINE.md">Read the baseline workflow</a>.</p>
+      </section>
+      <section id="inventory">
+        <h2>Turn source markers into a review worklist.</h2>
+        <pre>python -m freepqc scan /path/to/repository --format inventory --output review-inventory.json --fail-on-truncated</pre>
+        <p class="muted">Export stable rule/file groups with evidence locations and unverified review status. Ownership, deployment, data lifetime, migration lead time and business priority remain unknown until reviewed. Not a verified asset inventory. <a href="INVENTORY.md">Read the inventory contract</a>.</p>
       </section>
       <section id="scope">
         <h2>What it looks for</h2>

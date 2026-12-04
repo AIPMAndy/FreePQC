@@ -115,3 +115,27 @@ def test_finding_limit_marks_scan_incomplete(tmp_path):
 
     assert len(result.findings) == 1
     assert result.truncated is True
+
+
+def test_report_root_is_portable_and_does_not_leak_absolute_path(tmp_path):
+    from freepqc.report import to_json, to_markdown
+
+    (tmp_path / "app.py").write_text("rsa.generate_private_key()", encoding="utf-8")
+    result = scan_path(tmp_path)
+
+    assert result.root == tmp_path.name
+    assert str(tmp_path) not in to_json(result)
+    assert str(tmp_path) not in to_markdown(result)
+
+
+def test_single_file_exclude_supports_relative_parent_glob(tmp_path, monkeypatch):
+    project = tmp_path / "project"
+    source_dir = project / "src"
+    source_dir.mkdir(parents=True)
+    source = source_dir / "secret.py"
+    source.write_text("rsa.generate_private_key()", encoding="utf-8")
+    monkeypatch.chdir(project)
+
+    result = scan_path(Path("src") / "secret.py", excludes=["src/*"])
+    assert result.scanned_files == 0
+    assert result.findings == ()

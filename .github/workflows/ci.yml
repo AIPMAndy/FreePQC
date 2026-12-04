@@ -29,5 +29,27 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Run tests
         run: pytest -q
+      - name: Lint
+        run: ruff check .
+      - name: Build wheel
+        run: python -m pip wheel . --no-deps --wheel-dir /tmp/freepqc-dist
       - name: Smoke-test CLI
         run: python -m freepqc scan tests/fixtures/vulnerable.py --format json
+      - name: Validate SARIF and migration worklist
+        run: |
+          python -m freepqc scan tests/fixtures --format sarif --output /tmp/freepqc.sarif
+          python -m json.tool /tmp/freepqc.sarif > /dev/null
+          python -m freepqc scan tests/fixtures --format plan --output /tmp/freepqc-plan.md
+          grep -q 'migration worklist' /tmp/freepqc-plan.md
+      - name: Smoke-test Python AST mode
+        run: python -m freepqc scan tests/fixtures/vulnerable.py --python-mode ast --format json --fail-on-truncated
+      - name: Smoke-test offline baseline comparison
+        run: |
+          python -m freepqc scan tests/fixtures --format json --output /tmp/freepqc-baseline.json --fail-on-truncated
+          python -m freepqc scan tests/fixtures --format json --output /tmp/freepqc-current.json --fail-on-truncated
+          python -m freepqc compare /tmp/freepqc-baseline.json /tmp/freepqc-current.json --fail-on-new high > /tmp/freepqc-diff.json
+          python -m json.tool /tmp/freepqc-diff.json > /dev/null
+      - name: Smoke-test machine-readable review inventory
+        run: |
+          python -m freepqc scan tests/fixtures --format inventory --output /tmp/freepqc-inventory.json --fail-on-truncated
+          python -c 'import json; p=json.load(open("/tmp/freepqc-inventory.json")); assert p["group_count"] == len(p["groups"]) and p["marker_count"] == sum(g["marker_count"] for g in p["groups"]); assert all(g["review_status"] == "unverified" for g in p["groups"])'
